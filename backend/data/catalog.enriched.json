@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-11-28T04:01:25.651Z",
+    "fetchedAt": "2026-11-29T01:03:28.959Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-11-28T04:01:25.651Z"
+    "ingestedAt": "2026-11-29T01:03:28.959Z"
   },
   "editions": [
     {
@@ -34343,7 +34343,7 @@
       },
       "place": "Seattle, Washington, USA",
       "format": "Offline",
-      "websiteUrl": "https://computationalcomplexity.org/",
+      "websiteUrl": "https://computationalcomplexity.org/Archive/2027/cfp.html",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
       "verifiedAt": null,
@@ -34360,11 +34360,11 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-02-05T23:59:59-12:00",
+              "sourceText": "2027-02-05 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
