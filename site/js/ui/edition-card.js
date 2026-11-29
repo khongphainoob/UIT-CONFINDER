@@ -36,7 +36,7 @@ export function createRibbon(system, rank) {
 }
 
 // Bản sao của home.js (không import vì import là chạy code trang chủ).
-function createQuality(deadline) {
+export function createQuality(deadline) {
   const known = Object.hasOwn(QUALITY, deadline?.quality);
   const key = known ? deadline.quality : 'unverified';
   const [icon, label] = QUALITY[key];
@@ -47,12 +47,12 @@ function createQuality(deadline) {
 }
 
 // Giờ nguồn dạng "2026-11-01 17:00:00" đổi sang "17:00 01/11/2026"; chuỗi khác mẫu giữ nguyên, không đoán.
-function formatSourceTime(text) {
+export function formatSourceTime(text) {
   const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(text);
   return match ? `${match[4]}:${match[5]} ${match[3]}/${match[2]}/${match[1]}` : text;
 }
 
-function createSaveButton(edition, card, savedIds, onSavedChange) {
+export function createSaveButton(edition, card, savedIds, onSavedChange) {
   let isSaved = savedIds.includes(edition.id);
   const button = document.createElement('button');
   button.type = 'button';

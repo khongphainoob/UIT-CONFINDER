@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  describeRelaxed, filtersToChips, normalizeApiBase, removeFilterChip, requestMatch,
-  safeExploreHref, validateDescription, warmUp,
+  calendarHref, describeRelaxed, filtersToChips, normalizeApiBase, removeFilterChip, requestMatch,
+  safeExploreHref, summarizeDescription, validateDescription, warmUp,
 } from '../site/js/ai-match-client.js';
 
 const BASE = 'http://localhost:3000';
@@ -122,6 +122,26 @@ test('describeRelaxed', () => {
   assert.equal(describeRelaxed([]), '');
   assert.equal(describeRelaxed(['withinDays', 'region']), 'Không có hội nghị khớp mọi tiêu chí nên đã bỏ giới hạn thời gian, mở rộng ra mọi khu vực.');
   assert.equal(describeRelaxed(['lạ']), '');
+});
+
+test('summarizeDescription: gộp khoảng trắng, cắt có dấu …', () => {
+  assert.equal(summarizeDescription('  bảo mật \n  AI  '), 'bảo mật AI');
+  const long = summarizeDescription('a'.repeat(1500));
+  assert.equal(long.length, 90);
+  assert.ok(long.endsWith('…'));
+  assert.equal(summarizeDescription(null), '');
+});
+
+test('calendarHref: chỉ cho mốc còn hạn và có giờ chính xác', () => {
+  const edition = { id: 'ccs27', acronym: 'CCS', year: 2027 };
+  const deadline = { id: 'd1', type: 'paper', precision: 'instant', quality: 'unverified', instant: '2027-01-05T11:59:00Z' };
+  const upcoming = (patch = {}) => ({ status: 'upcoming', deadline: { ...deadline, ...patch } });
+  assert.ok(calendarHref(edition, upcoming()).startsWith('https://calendar.google.com/calendar/render?'));
+  for (const patch of [{ quality: 'estimated' }, { quality: 'tba' }, { precision: 'date' }, { instant: null }]) {
+    assert.equal(calendarHref(edition, upcoming(patch)), null);
+  }
+  assert.equal(calendarHref(edition, { status: 'closed', deadline }), null);
+  assert.equal(calendarHref(edition, { status: 'unknown', deadline: null }), null);
 });
 
 test('warmUp: gọi /api/health đúng một lần cho mỗi địa chỉ, bỏ qua lỗi, bỏ địa chỉ không hợp lệ', async () => {

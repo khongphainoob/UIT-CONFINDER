@@ -1,47 +1,9 @@
 // TV4 (DOM) + TV2 (style): widget "Gợi ý hội nghị bằng AI" nổi ở góc phải, có trên mọi trang trừ trang Gợi ý AI.
-// Phần chung (gửi yêu cầu, trạng thái, chip "AI hiểu là") ở ./ai-session.js; file này dựng khung nổi và thẻ kết quả gọn.
+// Phần chung (gửi yêu cầu, trạng thái, chip "AI hiểu là") ở ./ai-session.js; file này dựng khung nổi, kết quả dùng hàng bản gọn.
 import { warmUp } from '../ai-match-client.js';
 import { createIcon } from '../common.js';
-import { formatDateGMT7, getNextSubmission, getUrgencyInfo } from '../deadline-utils.js';
 import { ROUTES } from '../routes.js';
-import { bindAiSession, createExampleChips, createReason, element, formatCount } from './ai-session.js';
-import { createRibbon } from './edition-card.js';
-
-function createDue(edition, now) {
-  const submission = getNextSubmission(edition, { now });
-  const due = element('p', 'ai-result__due');
-  if (submission.status === 'upcoming') {
-    const urgency = getUrgencyInfo(submission.deadline.targetTime, now);
-    const tag = element('span', `urgency ${urgency.className}`);
-    tag.append(createIcon(urgency.icon), urgency.label);
-    due.append(tag, ` Hạn ${formatDateGMT7(submission.deadline.instant)}`);
-  } else if (submission.status === 'closed') {
-    due.textContent = 'Kỳ này đã đóng hạn, theo dõi kỳ sau.';
-  } else {
-    due.textContent = 'Hạn nộp chưa xác định.';
-  }
-  return due;
-}
-
-// Thẻ gọn cho panel hẹp: tên, hạng, nơi tổ chức, hạn, rồi lý do của AI.
-function renderCompactResults(results, now) {
-  const list = element('ol', 'ai-results');
-  results.forEach((item, index) => {
-    const { edition } = item;
-    const li = element('li', 'ai-result');
-    li.style.setProperty('--i', String(index));
-    const title = element('h3', 'ai-result__name');
-    const link = element('a', '', `${edition.acronym}${edition.year ? ` ${edition.year}` : ''}`);
-    link.href = `${ROUTES.conference}?id=${encodeURIComponent(edition.id)}`;
-    title.append(link);
-    const meta = element('div', 'ai-result__meta');
-    meta.append(...[createRibbon('CORE', edition.ranks?.core), createRibbon('CCF', edition.ranks?.ccf)].filter(Boolean));
-    if (edition.place) meta.append(element('span', 'ai-result__place', edition.place));
-    li.append(title, meta, createDue(edition, now), createReason(item, index));
-    list.append(li);
-  });
-  return list;
-}
+import { bindAiSession, createExampleChips, createResultList, element, formatCount } from './ai-session.js';
 
 export function initAiAssistant({ apiBase }) {
   if (!apiBase || document.querySelector('.ai-assistant')) return;
@@ -109,7 +71,26 @@ export function initAiAssistant({ apiBase }) {
   root.append(panel, fab);
   document.body.append(root);
 
-  const session = bindAiSession({ apiBase, form, textarea, hint, submit, status, output, renderResults: renderCompactResults });
+  const session = bindAiSession({
+    apiBase, form, textarea, hint, submit, status, output,
+    renderResults: (results, now) => createResultList(results, now, { compact: true }),
+    onViewChange(view) {
+      panel.dataset.view = view;
+      body.scrollTop = 0;
+    },
+  });
+
+  // Cùng breakpoint với CSS: dưới 48rem panel che kín trang nên là hộp thoại modal.
+  const fullscreen = matchMedia('(max-width: 47.99rem)');
+  function syncModal() {
+    if (fullscreen.matches) panel.setAttribute('aria-modal', 'true');
+    else panel.removeAttribute('aria-modal');
+  }
+  syncModal();
+  fullscreen.addEventListener('change', syncModal);
+
+  // Màn kết quả đã ẩn ô mô tả: focus nút Sửa, đang chờ (Sửa bị khóa) thì focus nút đóng.
+  const focusStart = () => (form.hidden ? output.querySelector('.ai-summary__edit:not(:disabled)') ?? close : textarea).focus();
 
   function updateFullLink() {
     const text = textarea.value.trim();
@@ -126,7 +107,7 @@ export function initAiAssistant({ apiBase }) {
       panel.hidden = false;
       // đợi một khung hình để transition chạy từ trạng thái đóng sang mở
       requestAnimationFrame(() => { panel.dataset.state = 'open'; });
-      textarea.focus();
+      focusStart();
       return;
     }
     panel.dataset.state = 'closed';
@@ -139,8 +120,21 @@ export function initAiAssistant({ apiBase }) {
 
   fab.addEventListener('click', () => setOpen(fab.getAttribute('aria-expanded') !== 'true'));
   close.addEventListener('click', () => setOpen(false));
-  panel.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
+  // Nghe ở document: lúc chờ, form bị ẩn nên focus rơi về body, ngoài panel.
+  document.addEventListener('keydown', (event) => {
+    if (fab.getAttribute('aria-expanded') !== 'true') return;
+    const active = document.activeElement;
+    const inside = panel.contains(active);
+    if (event.key === 'Escape' && (inside || active === document.body || fullscreen.matches)) {
+      setOpen(false);
+    } else if (event.key === 'Tab' && fullscreen.matches) {
+      const stops = [...panel.querySelectorAll('a[href], button:not(:disabled), textarea')]
+        .filter((node) => node.getClientRects().length);
+      const edge = event.shiftKey ? stops[0] : stops.at(-1);
+      if (inside && active !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? stops.at(-1) : stops[0]).focus();
+    }
   });
   textarea.addEventListener('input', updateFullLink);
 }

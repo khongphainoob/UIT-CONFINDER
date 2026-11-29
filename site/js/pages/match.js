@@ -1,13 +1,11 @@
 // TV2 (bố cục) + TV4 (gọi AI): trang Gợi ý hội nghị bằng AI.
-// Khung trang nằm trong match.html; file này nối form với ui/ai-session.js và dựng kết quả bằng thẻ hội nghị chung.
+// Khung trang nằm trong match.html; file này nối form với ui/ai-session.js và dựng kết quả bằng hàng xếp hạng chung.
 import { DESCRIPTION_MAX, warmUp } from '../ai-match-client.js';
 import { initCommonUI } from '../common.js';
 import { AI_API_BASE } from '../config.js';
-import { getNextSubmission } from '../deadline-utils.js';
 import { ROUTES } from '../routes.js';
 import { getSavedIds } from '../saved-store.js';
-import { bindAiSession, createExampleChips, createReason, element } from '../ui/ai-session.js';
-import { createEditionCard } from '../ui/edition-card.js';
+import { bindAiSession, createExampleChips, createResultList } from '../ui/ai-session.js';
 import { showState } from '../ui/state.js';
 
 initCommonUI('match');
@@ -24,22 +22,22 @@ window.addEventListener('saved:changed', (event) => {
   if (Array.isArray(event.detail?.ids)) savedIds = event.detail.ids;
 });
 
-// Thẻ hội nghị đầy đủ (giống trang Hội nghị, có nút Lưu) + khối lý do của AI ngay bên dưới.
-function renderFullResults(results, now) {
-  const list = element('ol', 'match-list');
-  results.forEach((item, index) => {
-    const li = element('li', 'match-item');
-    const submission = getNextSubmission(item.edition, { now });
-    const card = createEditionCard({ edition: item.edition, submission }, {
-      now,
-      savedIds,
-      onSavedChange: (ids) => { savedIds = ids; },
-    });
-    li.style.setProperty('--i', String(index));
-    li.append(card, createReason(item, index));
-    list.append(li);
+// Hàng xếp hạng đầy đủ (có nút Lưu); giữ savedIds để lần dựng sau hiện đúng trạng thái đã lưu.
+function renderResults(results, now) {
+  return createResultList(results, now, {
+    savedIds,
+    onSavedChange: (ids) => { savedIds = ids; },
   });
-  return list;
+}
+
+// Form thu lại làm trang ngắn đi: nếu đầu phần kết quả đã trôi khỏi khung nhìn thì cuộn tới.
+function revealResults(view) {
+  if (view !== 'result') return;
+  const { top } = status.getBoundingClientRect();
+  const headerHeight = document.querySelector('.site-header')?.offsetHeight ?? 0; // header dính che phần trên khung nhìn
+  if (top >= headerHeight && top < window.innerHeight) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  status.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 
 // Ghi câu hỏi lên URL để chia sẻ link; không thêm lịch sử mới cho mỗi lần hỏi.
@@ -62,8 +60,9 @@ if (!AI_API_BASE) {
   warmUp(AI_API_BASE);
   const session = bindAiSession({
     apiBase: AI_API_BASE, form, textarea, hint, submit, status, output,
-    renderResults: renderFullResults,
+    renderResults,
     onResult: rememberQuestion,
+    onViewChange: revealResults,
   });
   document.querySelector('[data-examples]').replaceWith(createExampleChips((text) => {
     session.fill(text);
