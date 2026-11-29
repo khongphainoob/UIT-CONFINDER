@@ -26,6 +26,9 @@ export const FIELD_LABELS = {
   SE: 'SE — Kỹ thuật phần mềm',
 };
 
+const COUNTRY_NAMES = new Intl.DisplayNames(['vi'], { type: 'region', style: 'short' });
+export const countryName = (code) => { try { return COUNTRY_NAMES.of(code) ?? code; } catch { return code; } };
+
 export function createRibbon(system, rank) {
   const classes = system === 'CORE' ? CORE_RIBBONS : CCF_RIBBONS;
   if (!Object.hasOwn(classes, rank)) return null;
@@ -116,6 +119,13 @@ export function createEditionCard(item, { now = Date.now(), savedIds = [], onSav
   place.textContent = [edition.format, edition.place].filter(Boolean).join(' · ') || 'Chưa rõ hình thức';
   // Không gắn khung ruy-băng rỗng, nếu không flex gap bị nhân đôi.
   meta.append(fieldTag, ...(ranks.childElementCount ? [ranks] : []), place);
+  // country do place-utils.js suy ra; không nhận ra được (hoặc chỉ Online) thì không gắn chip, không đoán.
+  if (edition.country) {
+    const country = document.createElement('span');
+    country.className = 'badge-card__country';
+    country.append(createIcon('pin'), countryName(edition.country));
+    meta.append(country);
+  }
   main.append(title, fullName, meta);
 
   const due = document.createElement('div');

@@ -2,7 +2,7 @@ import { createIcon, initCommonUI } from '../common.js';
 import { getCatalog } from '../data-service.js';
 import { getNextSubmission } from '../deadline-utils.js';
 import { getSavedIds } from '../saved-store.js';
-import { createDataNotice, createEditionCard, FIELD_LABELS } from '../ui/edition-card.js';
+import { countryName, createDataNotice, createEditionCard, FIELD_LABELS } from '../ui/edition-card.js';
 import { showState } from '../ui/state.js';
 import { REGION_LABELS, REGION_TREE } from '../place-utils.js';
 import {
@@ -42,8 +42,6 @@ const KIND_LABELS = { any: 'Mọi hạn nộp', abstract: 'Abstract', paper: 'Fu
 const WINDOW_LABELS = { all: 'Mọi thời điểm', 7: '7 ngày tới', 14: '14 ngày tới', 30: '30 ngày tới', 90: '90 ngày tới', 180: '180 ngày tới' };
 // Chip nhanh dưới ô tìm kiếm: những khu vực người học ở Việt Nam hay chọn nhất (theo góp ý của giảng viên).
 const QUICK_REGIONS = ['vietnam', 'sea', 'asia', 'europe', 'north-america'];
-const COUNTRY_NAMES = new Intl.DisplayNames(['vi'], { type: 'region' });
-const countryName = (code) => { try { return COUNTRY_NAMES.of(code) ?? code; } catch { return code; } };
 const SORT_LABELS = { deadline: 'Hạn gần nhất', name: 'Tên A–Z', ccf: 'Hạng CCF', core: 'Hạng CORE' };
 const CCF_OPTIONS = { A: 'CCF A', B: 'CCF B', C: 'CCF C' };
 const CORE_OPTIONS = { 'A*': 'CORE A*', A: 'CORE A', B: 'CORE B', C: 'CORE C' };
