@@ -180,6 +180,8 @@ Markup tương đương:
 ```
 
 - Thẻ **phải** nằm trong `<ul class="badge-list"><li>`: mỗi `<li>` là container, thẻ tự xếp theo bề rộng ô (≥ 40rem thành hàng ngang tên · hạn · trạng thái · lưu; hẹp hơn thì xếp dọc). Trang muốn lưới nhiều cột chỉ cần đặt `grid-template-columns` cho `.badge-list` trong CSS trang.
+- Chip quốc gia (tuỳ chọn, chỉ khi có `edition.country`), đặt cuối `__meta`: `<span class="badge-card__country"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Việt Nam</span>`. Không bấm được.
+- Kỳ đã đóng và dự báo được: thêm vào `__state` `<span class="badge-card__predict"><svg class="icon" aria-hidden="true"><use href="#i-approx"/></svg>Kỳ sau dự kiến 11/2027</span>`. Chỉ là ước lượng, không đếm ngược hay xuất lịch theo nó.
 - Link tên phủ cả thẻ. Nút Lưu đặt **ngoài** link, là con trực tiếp của `article`.
 - Hết hạn: thêm `badge-card--closed`, nhãn "Đã hết hạn", bỏ đếm ngược.
 - Ghi rõ loại hạn ở `__due-label` ("Hạn nộp abstract", "Hạn nộp toàn văn"); không lẫn với ngày tổ chức.

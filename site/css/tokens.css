@@ -45,6 +45,9 @@
   --color-open-fg: #3b6a12;    --color-open-bg: #ecf3d6;
   --color-expired-fg: #586070; --color-expired-bg: #eceef2;
 
+  /* dự kiến kỳ sau (ước lượng): xanh mòng két, không trùng màu mức khẩn hay ruy-băng */
+  --color-predict-fg: #0b6468; --color-predict-bg: #def2f1;
+
   /* nút phá huỷ (vd. xoá khỏi Đã lưu) và lỗi nhập liệu */
   --color-danger: #a8200f;
   --color-danger-bg: #fff1f1; /* nền khối cảnh báo; Chi tiết và Đã lưu đang viết thẳng mã màu này */

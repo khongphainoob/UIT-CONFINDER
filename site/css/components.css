@@ -203,6 +203,13 @@
 .badge-card__full-name { margin-top: 2px; overflow: hidden; color: var(--color-mute); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
 .badge-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); margin-top: 6px; }
 .badge-card__place { color: var(--color-mute); font-size: var(--text-xs); }
+/* chip quốc gia: chỉ là thông tin, không bấm được (lọc quốc gia nằm ở bộ lọc trang Hội nghị) */
+.badge-card__country {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: 1px var(--space-2);
+  border: 1px solid var(--color-rule-strong); border-radius: var(--radius-sm); background: var(--color-card);
+  color: var(--color-ink); font-size: var(--text-label); font-weight: 600;
+}
+.badge-card__country .icon { width: 12px; height: 12px; color: var(--color-mute); }
 .badge-card__ranks { display: flex; flex-wrap: wrap; gap: 6px; }
 .badge-card__unknown { color: var(--color-mute); font-size: var(--text-small); }
 .badge-card__message { grid-column: 1 / -1; color: var(--color-danger); font-size: var(--text-xs); }
@@ -217,14 +224,14 @@
 .badge-card__countdown { font: 600 1.0625rem/1.2 var(--font-mono); }
 .badge-card__save { grid-area: save; margin: -10px -8px 0 0; } /* nút Lưu nằm ngoài link phủ (z-index của .icon-button) */
 .badge-card--closed { background: var(--color-closed); }
-/* dự kiến kỳ sau (chỉ ước lượng): chữ nghiêng, viền đứt để khác hẳn hạn chính thức */
+/* dự kiến kỳ sau (chỉ ước lượng): màu riêng + viền đứt + chữ "dự kiến" để khác hẳn hạn chính thức */
 .badge-card__predict {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px dashed var(--color-rule-strong);
-  border-radius: var(--radius-sm); color: var(--color-ink); font-size: var(--text-xs); font-style: italic;
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px dashed currentColor;
+  border-radius: var(--radius-sm); background: var(--color-predict-bg); color: var(--color-predict-fg); font-size: var(--text-xs); font-weight: 600;
   /* được xuống dòng: cột trạng thái chỉ rộng 11.5rem, để nowrap thì nhãn tràn đè lên nút sao */
   max-width: 100%; text-align: left; text-wrap: balance;
 }
-.badge-card__predict .icon { width: 14px; height: 14px; color: var(--color-mute); }
+.badge-card__predict .icon { width: 14px; height: 14px; }
 .badge-card--closed:hover { background: var(--color-closed); }
 .badge-card--closed .badge-card__name a, .badge-card--closed .badge-card__date { color: var(--color-mute); }
 /* hàng ngang khi ô chứa thẻ rộng ≥ 40rem: tên | hạn nộp | trạng thái | lưu */
