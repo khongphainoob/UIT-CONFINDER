@@ -116,7 +116,7 @@
 /* chỉ dùng màu trung tính: panel đã có ruy-băng rank màu tím, thêm chip tím thì mọi thứ chìm vào nhau */
 .ai-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px 0 12px;
-  border: 1px solid var(--color-rule-strong); border-radius: 999px; background: var(--color-card);
+  border: 1px solid var(--color-rule-strong); border-radius: var(--radius-sm); background: var(--color-card);
   color: var(--color-ink); font-size: var(--text-xs); font-weight: 600; white-space: nowrap;
   transition: background-color .15s, border-color .15s;
 }

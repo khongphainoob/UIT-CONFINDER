@@ -98,7 +98,7 @@
   background: none; color: var(--color-mute); transition: background-color .15s, color .15s;
 }
 .icon-button:hover { background: var(--color-tint); color: var(--color-ink); }
-/* nút bật/tắt trên site là nút Lưu: bật thì ngôi sao tô xanh lá, giữ màu cả khi đang hover */
+/* nút bật/tắt trên site là nút Lưu: bật thì ngôi sao tô tím mận, giữ màu cả khi đang hover */
 .icon-button[aria-pressed=true], .icon-button[aria-pressed=true]:hover { color: var(--color-saved); }
 .icon-button[aria-pressed=true]:hover { background: var(--color-saved-bg); }
 .icon-button[aria-pressed=true] .icon { fill: currentColor; }

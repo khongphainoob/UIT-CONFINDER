@@ -47,7 +47,7 @@ export function createCalendarSyncPanel() {
   actions.className = 'saved-sync__actions';
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'button';
+  button.className = 'button button--outline';
   const openLink = document.createElement('a');
   openLink.className = 'button button--ghost';
   openLink.href = GOOGLE_CALENDAR_WEB_URL;
