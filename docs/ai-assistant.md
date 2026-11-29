@@ -11,7 +11,7 @@ Quyết định thiết kế: QĐ8, QĐ9 trong [t5-feedback-improvement-plan.md]
 | Backend: luồng 5 bước, cache, ngân sách AI, giới hạn tần suất | Xong, có test (82 test backend) |
 | Chuẩn hóa quốc gia/khu vực (backend) | Xong: 100% kỳ có địa điểm thật nhận ra quốc gia; Việt Nam 11 kỳ (đã gỡ 2 bản ghi kiểm thử giả `fixture-*` lẫn trong snapshot) |
 | Widget frontend (mọi trang trừ trang Gợi ý AI) | Xong, đã chạy thử bằng Chrome headless ở 360px và 1366px |
-| Trang `match.html` (TV2-04, TV2-05, TV2-06, TV2-09) | Xong: form bên trái, kết quả dùng thẻ hội nghị chung + khối lý do; menu "Gợi ý AI" chỉ hiện khi có backend; `?q=` điền sẵn và tự gợi ý |
+| Trang `match.html` (TV2-04, TV2-05, TV2-06, TV2-09) | Xong: một cột, hai trạng thái hỏi/kết quả, kết quả là bảng xếp hạng có lý do luôn hiện (bản thiết kế lại 29/11); menu "Gợi ý AI" luôn hiện, chưa cấu hình backend thì trang báo tính năng chưa bật; `?q=` điền sẵn và tự gợi ý |
 | Gọi Gemini thật | Chạy được với `gemini-3.5-flash-lite` (khoảng 2,5–3 giây mỗi câu); 10 câu thử phân tích đúng, câu lừa và câu lạc đề bị chặn |
 | Topics từ trang CFP (TV1-07/08) | Chưa làm; BM25 đang chạy trên tên hội nghị + mô tả lĩnh vực |
 | Lọc quốc gia trên trang Explore (TV3-04) | Chưa làm; URL "Xem trong trang Hội nghị" đã có `region`/`country` để dùng khi xong |
@@ -72,18 +72,26 @@ Response 200:
 | File | Vai trò |
 |---|---|
 | `site/js/ai-match-client.js` | Hàm thuần: gọi API (không throw), đổi lỗi thành thông báo, bộ lọc ↔ chip, kiểm tra URL |
-| `site/js/ui/ai-session.js` | Phần chung của widget và trang: đếm ký tự, gửi yêu cầu, chờ, đếm ngược 429, chip "AI hiểu là", khối lý do |
-| `site/js/ui/ai-assistant.js` | Widget nổi: khung panel, thẻ kết quả gọn, link "Mở trang đầy đủ" |
-| `site/match.html`, `site/js/pages/match.js`, `site/css/pages/match.css` | Trang Gợi ý AI: bố cục HTML, kết quả bằng `createEditionCard` |
+| `site/js/ui/ai-session.js` | Phần chung của widget và trang: đếm ký tự, gửi yêu cầu, chờ, đếm ngược 429, chip "AI hiểu là", hai trạng thái hỏi/kết quả (dòng tóm tắt + nút "Sửa"), `createResultList` dựng hàng kết quả (bản đầy đủ và bản gọn) |
+| `site/js/ui/ai-assistant.js` | Widget nổi: khung panel, hàng kết quả gọn (`createResultList` với `compact: true`), link "Mở trang đầy đủ" |
+| `site/match.html`, `site/js/pages/match.js`, `site/css/pages/match.css` | Trang Gợi ý AI: bố cục một cột, hàng kết quả đầy đủ, cuộn tới kết quả sau khi gửi |
 | `site/css/ai-assistant.css` | Style, chỉ dùng token; tái dùng `.button`, `.field`, `.chip`, `.filter-chip`, `.ribbon`, `.urgency`, `.skeleton` |
 | `site/js/common.js` | `initCommonUI` nạp widget bằng `import()` khi `AI_API_BASE` có giá trị |
-| `site/js/config.js` | `AI_API_BASE`: localhost → `http://localhost:3000`; nơi khác để trống (widget ẩn) cho tới khi có URL Render |
+| `site/js/config.js` | `AI_API_BASE`: localhost → `http://localhost:3000`; nơi khác → backend Render `https://uit-confinder-api.onrender.com` |
 
 Trạng thái được thiết kế: đóng, mở, đang chờ (3 chấm nhảy + khung xương + chữ tiến độ), kết quả, câu lạc đề, đã nới bộ lọc, AI không viết được lý do, lỗi, **429 đếm ngược và khóa nút**.
 
-Chuyển động: viền gradient mận → hồng xoay quanh nút (`@property --ai-angle`), icon lấp lánh, panel bật ra từ góc nút, kết quả hiện lần lượt, thanh điểm chạy từ 0. Chỉ dùng `transform`/`opacity`; tắt hết khi người dùng chọn giảm chuyển động (`prefers-reduced-motion`).
+Hai trạng thái dùng chung cho trang và widget:
+- **Hỏi**: ô mô tả, ba chip ví dụ ("Bảo mật AI agent", "Federated learning", "Kiểm thử bằng LLM"), nút "Gợi ý cho tôi".
+- **Kết quả**: form thu lại thành dòng tóm tắt mô tả + nút "Sửa" (mở lại form với chữ cũ); chip "AI hiểu là"; danh sách hàng. Lỗi hoặc câu lạc đề thì form hiện lại, giữ chữ cũ.
 
-Truy cập: nút có `aria-expanded`/`aria-controls`; panel `role="dialog"` có tiêu đề; mở thì focus vào ô nhập, Escape đóng và trả focus về nút; vùng `role="status"` đọc tiến độ; điểm có `aria-label`; mọi chữ từ AI gắn bằng `textContent`.
+Hàng kết quả: số hạng, tên (link tới trang chi tiết), điểm `92/100` (có chữ ẩn "Mức phù hợp" cho trình đọc màn hình), lý do **luôn hiện**, rồi nhãn "Hạn ...", mức khẩn (icon + chữ), đếm ngược, nhãn chất lượng mốc, ruy-băng rank, địa điểm. Mốc không chắc chắn (`estimated`, `tba`, không phải giờ chính xác) không có ngày, đếm ngược hay link lịch, cùng điều kiện với thẻ hội nghị.
+- Trang: có nút Lưu; phần mở rộng `<details>` (hàng 1 mở sẵn) gồm tên đầy đủ, giờ GMT+7, giờ nguồn, chủ đề khớp và link "Thêm vào Google Calendar" (chỉ khi mốc còn hạn và xuất được).
+- Widget: bản gọn, cả hàng là link, lý do tối đa 2 dòng, không có Lưu và lịch. Dưới 48rem panel toàn màn hình và ẩn nút nổi khi đang mở.
+
+Chuyển động: viền gradient mận → hồng xoay quanh nút (`@property --ai-angle`, giữ theo quyết định của TV2), panel bật ra từ góc nút, kết quả hiện lần lượt. Không có bóng đổ; nút có vòng 2px màu giấy để nổi rõ trên nền tối. Chỉ dùng `transform`/`opacity`; tắt hết khi người dùng chọn giảm chuyển động (`prefers-reduced-motion`).
+
+Truy cập: nút có `aria-expanded`/`aria-controls`; panel `role="dialog"` có tiêu đề, `aria-modal` chỉ khi toàn màn hình; mở thì focus vào ô nhập (hoặc "Sửa" nếu đang ở màn kết quả), Escape đóng và trả focus về nút; kết quả về khi người dùng đã chuyển sang chỗ khác thì không giật focus; vùng `role="status"` đọc tiến độ; mọi chữ từ AI gắn bằng `textContent`; vùng bấm ≥ 44px.
 
 ## 4. Rà soát hệ thống và bảo mật
 

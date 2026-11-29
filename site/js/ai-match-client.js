@@ -1,5 +1,6 @@
 // TV4: hàm thuần cho widget AI (không đụng DOM), test được bằng node --test.
 // Hợp đồng API: docs/ai-assistant.md. Widget DOM nằm ở js/ui/ai-assistant.js.
+import { buildGoogleCalendarUrl } from './calendar-export.js';
 
 export const DESCRIPTION_MIN = 20;
 export const DESCRIPTION_MAX = 1500;
@@ -154,6 +155,22 @@ export function removeFilterChip(filters, key) {
   else if (type === 'kind') next.kind = 'any';
   else if (['region', 'ccfMin', 'coreMin', 'withinDays'].includes(type)) next[type] = null;
   return next;
+}
+
+// Dòng tóm tắt câu hỏi khi form thu lại: gộp khoảng trắng, dài quá thì cắt và thêm "…".
+export function summarizeDescription(text, max = 90) {
+  const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+}
+
+// Link Google Calendar cho mốc còn hạn; mốc không xuất được (TBA, ước tính, chỉ có ngày) thì null.
+export function calendarHref(edition, submission) {
+  if (submission?.status !== 'upcoming') return null;
+  try {
+    return buildGoogleCalendarUrl(edition, submission.deadline);
+  } catch {
+    return null;
+  }
 }
 
 export function describeRelaxed(relaxed) {
