@@ -20,7 +20,7 @@ Quy trình task, handoff và báo cáo nằm tại
 | Môn học | IE104 — Internet và Công nghệ Web |
 | Lớp | Internet và công nghệ web - IE104.R11.CNVN |
 | Giảng viên hướng dẫn | ThS. Võ Tấn Khoa |
-| Nhóm thực hiện | Nhóm 7 |
+| Nhóm thực hiện | Nhóm 4 |
 | Học kỳ / Năm học | [2026-2027 (Học Kỳ 5)] |
 | Website demo | [Bổ sung sau khi triển khai] |
 
