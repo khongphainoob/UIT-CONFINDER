@@ -6,7 +6,7 @@
 
 | # | Tiêu đề | Nội dung chính | Ai nói | Hình |
 |---|---|---|---|---|
-| 1 | UIT ConFinder | Tên đề tài, Nhóm 7, GVHD, link web | TV2 | Ảnh trang chủ |
+| 1 | UIT ConFinder | Tên đề tài, Nhóm 4, GVHD, link web | TV2 | Ảnh trang chủ |
 | 2 | Vấn đề | 3 nỗi đau: nhiều nguồn, múi giờ AoE dễ nhầm, không biết hội nghị nào hợp đề tài | TV2 | 3 icon |
 | 3 | Khác gì CCFDDL? | Bảng so sánh 6 tiêu chí (lấy ở mục 1 báo cáo). Đây là câu trả lời trực tiếp cho góp ý "vào thẳng trang gốc là được" | TV2 | Bảng ✓/✗ |
 | 4 | Góp ý lần trước và đã sửa | Bảng 5 dòng: góp ý → đã làm gì → bằng chứng | TV4 | Bảng |
