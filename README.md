@@ -22,7 +22,7 @@ Quy trình task, handoff và báo cáo nằm tại
 | Giảng viên hướng dẫn | ThS. Võ Tấn Khoa |
 | Nhóm thực hiện | Nhóm 4 |
 | Học kỳ / Năm học | [2026-2027 (Học Kỳ 5)] |
-| Website demo | [Bổ sung sau khi triển khai] |
+| Website demo | [https://khongphainoob.github.io/UIT-CONFINDER] |
 
 ## 2. Thành viên tham gia
 
