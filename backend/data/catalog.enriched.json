@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-01T09:16:58.504Z",
+    "fetchedAt": "2026-12-02T15:58:06.074Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-01T09:16:58.504Z"
+    "ingestedAt": "2026-12-02T15:58:06.074Z"
   },
   "editions": [
     {
@@ -5517,8 +5517,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2026-12-01T23:59:59-12:00",
-              "sourceText": "2026-12-01 23:59:59",
+              "instant": "2026-12-15T23:59:59-12:00",
+              "sourceText": "2026-12-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -15781,8 +15781,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2026-11-15T23:59:59-12:00",
-              "sourceText": "2026-11-15 23:59:59",
+              "instant": "2026-11-01T23:59:59-12:00",
+              "sourceText": "2026-11-01 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -15799,8 +15799,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2026-12-01T23:59:59-12:00",
-              "sourceText": "2026-12-01 23:59:59",
+              "instant": "2026-12-15T23:59:59-12:00",
+              "sourceText": "2026-12-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -40970,8 +40970,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2027-03-07T23:59:59-12:00",
-              "sourceText": "2027-03-07 23:59:59",
+              "instant": "2027-03-09T23:59:59-12:00",
+              "sourceText": "2027-03-09 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -85586,6 +85586,71 @@
       ]
     },
     {
+      "id": "ftc27",
+      "seriesKey": "MX/ftc",
+      "acronym": "FTC",
+      "name": "Future Technologies Conference",
+      "year": 2027,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": null,
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Nice, France",
+      "format": "Offline",
+      "websiteUrl": "https://saiconference.com/FTC",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Round 1",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2026-12-15T23:59:59-12:00",
+              "sourceText": "2026-12-15 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Round 2",
+          "deadlines": [
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-01-15T23:59:59-12:00",
+              "sourceText": "2027-01-15 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "icaif2021",
       "seriesKey": "MX/icaif",
       "acronym": "ICAIF",
@@ -87007,11 +87072,11 @@
             {
               "id": "r1-abstract",
               "type": "abstract",
-              "instant": null,
-              "sourceText": "TBD",
-              "timezone": "UTC-8",
-              "precision": "unknown",
-              "quality": "tba",
+              "instant": "2027-02-11T23:59:59-08:00",
+              "sourceText": "2027-02-11 23:59:59",
+              "timezone": "PT",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -87019,11 +87084,11 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
-              "timezone": "UTC-8",
-              "precision": "unknown",
-              "quality": "tba",
+              "instant": "2027-02-25T23:59:59-08:00",
+              "sourceText": "2027-02-25 23:59:59",
+              "timezone": "PT",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -88326,8 +88391,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2026-12-01T23:59:59-12:00",
-              "sourceText": "2026-12-01 23:59:59",
+              "instant": "2026-12-15T23:59:59-12:00",
+              "sourceText": "2026-12-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -144151,6 +144216,25 @@
         "language workbenches"
       ],
       "enrichedAt": "2026-11-28T03:06:52.980Z",
+      "enrichModel": "gemini-3.5-flash-lite",
+      "enrichVersion": 1
+    },
+    "MX/ftc": {
+      "cfpCrawledAt": "2026-12-02T15:58:08.455Z",
+      "cfpUrl": "https://saiconference.com/FTC/CallforPapers",
+      "enrichTriedAt": "2026-12-02T15:58:08.660Z",
+      "summary": "The Future Technologies Conference (FTC) accepts original research, reviews, and surveys on emerging and future technologies, covering topics like artificial intelligence, quantum computing, and cybersecurity.",
+      "topics": [
+        "artificial intelligence",
+        "quantum computing",
+        "autonomous systems",
+        "iot",
+        "cybersecurity",
+        "augmented reality",
+        "sustainable technology",
+        "5g/6g networks"
+      ],
+      "enrichedAt": "2026-12-02T15:58:09.683Z",
       "enrichModel": "gemini-3.5-flash-lite",
       "enrichVersion": 1
     }
