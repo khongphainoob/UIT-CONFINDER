@@ -1,0 +1,37 @@
+# Giữ backend Render (gói Free ngủ sau 15 phút, thức dậy mất khoảng 1 phút) luôn thức quanh buổi chấm.
+# Chạy tay: tab Actions → "Keep Render awake" → Run workflow, chọn số giờ (mặc định 3, tối đa 6).
+# Cố ý KHÔNG đặt cron chạy mãi: một lần gọi mỗi 10 phút cả ngày tốn khoảng 4.300 phút Actions/tháng.
+# /api/health không bị giới hạn tần suất và không tốn lượt AI.
+name: Keep Render awake
+
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Số giờ giữ thức (1 đến 6)
+        default: '3'
+        required: true
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 370
+    steps:
+      - name: Gọi /api/health mỗi 10 phút
+        env:
+          HOURS: ${{ inputs.hours }}
+          URL: https://uit-confinder-api.onrender.com/api/health
+        run: |
+          case "$HOURS" in ''|*[!0-9]*) HOURS=3 ;; esac
+          [ "$HOURS" -lt 1 ] && HOURS=1
+          [ "$HOURS" -gt 6 ] && HOURS=6
+          rounds=$((HOURS * 6))
+          for i in $(seq 1 "$rounds"); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$URL" || echo "lỗi")
+            echo "lần $i/$rounds: HTTP $code"
+            [ "$i" -lt "$rounds" ] && sleep 600
+          done

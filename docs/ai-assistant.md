@@ -10,6 +10,7 @@ Quyết định thiết kế: QĐ8, QĐ9 trong [t5-feedback-improvement-plan.md]
 |---|---|
 | Backend: luồng 5 bước, cache, ngân sách AI, giới hạn tần suất | Xong, có test (82 test backend) |
 | Chuẩn hóa quốc gia/khu vực (backend) | Xong: 100% kỳ có địa điểm thật nhận ra quốc gia; Việt Nam 11 kỳ (đã gỡ 2 bản ghi kiểm thử giả `fixture-*` lẫn trong snapshot) |
+| Chatbot hỏi tiếp và hỏi về một hội nghị (`/api/chat`), dự phòng khi AI lỗi | Xong, có test (xem mục 8); giao diện hỏi tiếp ở widget và trang Gợi ý AI |
 | Widget frontend (mọi trang trừ trang Gợi ý AI) | Xong, đã chạy thử bằng Chrome headless ở 360px và 1366px |
 | Trang `match.html` (TV2-04, TV2-05, TV2-06, TV2-09) | Xong: một cột, hai trạng thái hỏi/kết quả, kết quả là bảng xếp hạng có lý do luôn hiện (bản thiết kế lại 29/11); menu "Gợi ý AI" luôn hiện, chưa cấu hình backend thì trang báo tính năng chưa bật; `?q=` điền sẵn và tự gợi ý |
 | Gọi Gemini thật | Chạy được với `gemini-3.5-flash-lite` (khoảng 2,5–3 giây mỗi câu); 10 câu thử phân tích đúng, câu lừa và câu lạc đề bị chặn |
@@ -154,3 +155,104 @@ Chưa kiểm: chất lượng câu trả lời của Gemini thật, trình đọ
 2. Điền `backend/.env`: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`.
 3. `cd backend && npm run dev`, mở site bằng `python tools/serve.py`, bấm nút "Hỏi AI".
 4. Ghi lại prompt và kết quả 10 câu thử vào `docs/prompt-plan/04-matcher-prompt.md` (TV4-10).
+
+## 8. Chatbot: hỏi tiếp và hỏi về một hội nghị (`POST /api/chat`)
+
+Câu hỏi đầu tiên vẫn đi qua `/api/match` (form, có cache, chia sẻ được bằng `?q=`). Sau đó người dùng hỏi tiếp trong khung "Hỏi tiếp" dưới kết quả, ở cả widget và trang Gợi ý AI. Mỗi lượt gọi `/api/chat`.
+
+### Bốn ý định
+
+Một lần gọi AI (`ROUTER_SCHEMA` trong `prompts.js`) vừa phân loại ý định vừa rút bộ lọc, nên "tìm" và "tinh chỉnh" tốn đúng 2 lượt Gemini như `/api/match`.
+
+| Ý định | Ví dụ | Xử lý | Phản hồi `type` |
+|---|---|---|---|
+| `find` | "Tìm hội nghị bảo mật AI ở châu Á" | Luồng 5 bước từ bước 3 (`suggest()` trong `match.js`) | `results` |
+| `refine` | "Chỉ lấy CORE A", "thêm Singapore" | AI nhận bộ lọc lần trước, trả bộ lọc đã gộp; bước xếp hạng nhận đề tài ban đầu nối với câu mới | `results` |
+| `ask` | "CVPR là gì, hạn khi nào?", "hạn của cái đầu tiên?" | Code tra hội nghị trong catalog, dựng bảng thông tin; AI chỉ viết 2–4 câu từ bảng đó | `answer` |
+| `offTopic` | Làm thơ, giải bài tập | Từ chối | `offTopic` |
+
+Phản hồi khác: `clarify` (`reason`: `ambiguous` khi tên trùng như FSE, SEC thì hỏi lại kèm danh sách chọn; `notFound` khi không có trong dữ liệu; `unclear` khi không hiểu), `limit` (đã đủ 8 lượt).
+
+### Hợp đồng
+
+```json
+{ "message": "2–500 ký tự", "context": { "filters": {}, "conferences": ["AI/cvpr"], "topic": "…", "turn": 1 },
+  "filters": null, "askSeries": null }
+```
+
+`context` do server trả về ở mỗi phản hồi, client gửi lại nguyên văn. `filters` có khi người dùng bấm bỏ một chip (bỏ qua bước AI, giữ nguyên đề tài). `askSeries` có khi người dùng bấm chọn một hội nghị bị trùng tên. Lỗi: như `/api/match` (400, 413, 422, 429).
+
+### Hội nghị cụ thể: AI không tự biết, dữ liệu mới là nguồn
+
+1. Router đưa ra tên hoặc tên viết tắt; `conference-qa.js` tra trong catalog (tên viết tắt không phân biệt hoa thường, hoặc tên đầy đủ).
+2. Code dựng **bảng thông tin** từ dữ liệu: tên đầy đủ, lĩnh vực, hạng CORE/CCF, địa điểm, các hạn và số ngày còn lại, `summary` và `topics` (do crawl CFP + enrich tạo ra), link CFP và website. Thiếu thì ghi "Dữ liệu chưa có", không điền chữ đoán.
+3. AI nhận bảng đó và câu hỏi, viết 2–4 câu tiếng Việt. Giao diện **luôn** hiện bảng bên cạnh câu trả lời.
+4. `checkAnswer()` kiểm tra câu AI viết: mọi năm, ngày `dd/mm`, số "N ngày/tháng/tuần" và link phải có trong bảng; không đạt thì bỏ câu AI, dùng câu mẫu `templateAnswer()` dựng từ chính bảng (`answerSource: "template"`).
+5. Thông tin catalog không có (phí đăng ký, tỉ lệ nhận bài, số trang) → trả lời "dữ liệu chưa có" và đưa link CFP nếu có.
+
+### Bộ nhớ và ngữ cảnh
+
+Không có đăng nhập nên **không có tài khoản để gắn lịch sử**. Bộ nhớ chỉ là tạm thời:
+
+| Cái gì | Lưu ở đâu | Khi nào mất |
+|---|---|---|
+| Cuộc trò chuyện (câu hỏi đầu, kết quả, các lượt hỏi tiếp, `context`) | Trình duyệt, `sessionStorage` (khóa `uit-confinder:ai-chat`) | Đóng tab, bấm "Bắt đầu lại", hỏi câu đầu tiên mới, hoặc để im quá 30 phút |
+| Phía server | Không lưu hội thoại nào | — |
+| Cache kết quả `/api/match` (SQLite trong bộ nhớ) | Server, chỉ kết quả tìm kiếm, không có thông tin người dùng | Sau 24 giờ hoặc khi Render khởi động lại |
+
+- `sessionStorage` giữ cuộc trò chuyện khi tải lại trang hoặc chuyển trang cùng tab (widget có trên mọi trang). Mỗi tab một cuộc trò chuyện riêng.
+- Không dùng `localStorage`: nó còn lại sau khi đóng trình duyệt, máy dùng chung (phòng lab) sẽ lộ lịch sử người trước.
+- Trình duyệt chặn storage (chế độ riêng tư) thì giữ trong bộ nhớ trang, chỉ mất việc nhớ qua lần tải lại.
+- Server coi `context` là dữ liệu không đáng tin: bộ lọc đi qua `validateFilters`, `conferences` chỉ nhận khóa có trong catalog, `topic` cắt 800 ký tự, `turn` kẹp 0–99. Client sửa `context` chỉ ảnh hưởng câu trả lời của chính họ; lớp chặn thật là giới hạn theo IP và ngân sách AI.
+
+### Giới hạn
+
+| Giới hạn | Mức | Ở đâu |
+|---|---|---|
+| Độ dài tin nhắn | 2–500 ký tự | `config.js` `chatMessageMin/Max` |
+| Số lượt mỗi cuộc trò chuyện | 8 (client hiện "Còn N lượt"; server chặn bằng `type: "limit"`) | `chatMaxTurns` |
+| Theo IP | 8 lần/phút và 60 lần/ngày, tách khỏi `/api/match` (5/phút, 20/ngày) vì một cuộc trò chuyện có nhiều lượt | `chatPerMinute/Day` |
+| Ngân sách AI toàn hệ thống | Dùng chung 300 lượt Gemini/ngày; một lượt chat tốn tối đa 2 lượt Gemini | `ai-client.js` |
+| Hội nghị trong một câu trả lời | Tối đa 3 | `MAX_ASK_CONFERENCES` |
+
+### Các tầng dự phòng
+
+| AI lỗi ở đâu | Điều gì xảy ra | Cờ trả về |
+|---|---|---|
+| Model chính báo 429/5xx | Thử `GEMINI_FALLBACK_MODEL` đúng một lần (hết giờ thì không thử lại) | — |
+| Bước phân loại ý định | `chat.js` `routeByRules` + `keyword-parser.js` (từ điển Việt–Anh, khu vực, hạng, thời gian, tên viết tắt hội nghị) | `parseFailed: true` |
+| Bước xếp hạng (`find`/`refine`) | 5 kết quả BM25, không lý do | `rerankFailed: true` |
+| Bước viết câu trả lời (`ask`) | Câu mẫu dựng từ bảng thông tin | `answerSource: "template"` |
+| Hết ngân sách AI, chưa có khóa | Như bước phân loại lỗi: vẫn trả lời bằng luật | `parseFailed: true` |
+
+Dự phòng bằng luật hiểu kém hơn AI: tên hội nghị viết tắt nhắc mà không kèm điều kiện lọc thì coi là hỏi về hội nghị; câu ngắn sau một lần tìm thì coi là tinh chỉnh (gộp điều kiện mới lên bộ lọc cũ, không hiểu "bỏ châu Á" bằng chữ, người dùng bấm bỏ chip); câu không nhận ra gì thì hỏi lại (`unclear`).
+
+### Giữ Render thức trước buổi chấm
+
+Workflow chạy tay `.github/workflows/keep-awake.yml`: Actions → "Keep Render awake" → Run workflow, chọn số giờ. Nó gọi `/api/health` mỗi 10 phút (không tốn lượt AI). Bấm trước buổi chấm khoảng 5 phút. Widget cũng tự đánh thức backend khi mở trang.
+
+### Kiểm chứng
+
+| Lệnh / cách | Kết quả |
+|---|---|
+| `cd backend && npm test` | 172/172 đạt (thêm `chat`, `conference-qa`, `keyword-parser`, dự phòng ở `match` và `gemini`) |
+| `npm test` (thư mục gốc) | 95/95 đạt (thêm `ai-chat-client`) |
+| Trình duyệt thật + backend thật không khóa AI (đi qua tầng dự phòng) | Hỏi "CVPR là hội nghị gì" ra bảng thông tin từ dữ liệu; "chỉ lấy CORE A" cập nhật danh sách; "FSE là gì" hỏi lại; tải lại trang và mở widget ở trang khác đều giữ cuộc trò chuyện; 360px và 1366px. Ảnh ở `docs/evidence/t5-ai-chat/` và `t5-ai-fallback/` |
+
+Chưa kiểm: câu trả lời của Gemini thật cho `ask` và phân loại ý định (mới thử bằng Gemini giả và tầng dự phòng), trình đọc màn hình thật.
+
+## 9. Hỏi đáp với thầy
+
+**Gemini sập hoặc hết quota thì sao?** Mỗi bước AI có đường lui và người dùng vẫn nhận kết quả: thử model dự phòng một lần, rồi chuyển sang từ điển và BM25 (`parseFailed`), BM25 không lý do (`rerankFailed`), câu mẫu từ dữ liệu (`answerSource: "template"`). Chỉ 400 và 429 mới là lỗi. Giao diện báo "AI đang bận, đây là kết quả tìm theo từ khóa".
+
+**Làm sao biết AI không bịa?** AI không có kiến thức về hội nghị trong luồng này. Nó chỉ (a) dịch câu hỏi thành bộ lọc, (b) chọn trong danh sách ứng viên đã lọc bằng SQL (ID bịa bị loại), (c) diễn đạt lại một bảng thông tin lấy từ dữ liệu. Mọi ngày, hạng, địa điểm hiển thị đều lấy từ dữ liệu; câu AI viết có năm, ngày, số hay link ngoài bảng thì bị bỏ.
+
+**Vì sao server không lưu lịch sử chat?** Không có đăng nhập nên không có chủ sở hữu cho lịch sử, và lưu hội thoại của người lạ là rủi ro riêng tư không cần thiết. Trình duyệt giữ bộ lọc, danh sách hội nghị và số lượt (không giữ nguyên văn hội thoại gửi lại cho AI), server kiểm tra lại từng trường mỗi lượt. Ít token hơn, khó chèn lệnh hơn.
+
+**Vì sao không dùng chatbot trò chuyện tự do?** Bài toán là tra cứu hạn nộp: sai một ngày là mất bài. Nên mọi thông tin lấy từ dữ liệu có nguồn, AI chỉ làm phần ngôn ngữ. Đổi lại chatbot không trả lời được thứ ngoài dữ liệu (phí, tỉ lệ nhận bài); nó nói "dữ liệu chưa có" kèm link CFP.
+
+**Người dùng chèn lệnh vào câu hỏi thì sao?** Câu nằm trong thẻ `<message>`/`<question>` và prompt yêu cầu coi là dữ liệu; AI chỉ trả JSON theo schema; mọi trường được kiểm tra theo danh sách cho phép (`validateFilters`); ID phải nằm trong danh sách ứng viên; AI không có công cụ hay dữ liệu bí mật nào để lộ. Ngữ cảnh client gửi lên cũng bị kiểm tra lại.
+
+**Tốn bao nhiêu lượt Gemini mỗi câu?** Tối đa 2: một để phân loại (và rút bộ lọc), một để xếp hạng hoặc viết câu trả lời. Dự phòng tốn 0. Hết ngân sách 300 lượt/ngày thì chatbot vẫn chạy bằng luật.
+
+**Người dùng chung một IP (ký túc xá, Wi-Fi trường)?** Chấp nhận như đã ghi ở mục 4; hạn mức chat rộng hơn `/api/match` (8/phút, 60/ngày) vì một cuộc trò chuyện nhiều lượt, và ngân sách toàn hệ thống mới là lớp chặn thật.

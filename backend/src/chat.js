@@ -80,8 +80,8 @@ export function createChatService({ config, ai, matchService, qa, countries, now
   // ---------- Bước 3: nhánh theo ý định ----------
 
   // Tìm hoặc tinh chỉnh: dùng lại luồng 5 bước của /api/match từ bước 3.
-  async function find(text, filters, { intent, context, at, parseFailed }) {
-    const topic = intent === 'refine' && context.topic ? `${context.topic} ${text}`.slice(-TOPIC_MAX) : text;
+  // topic: đề tài dùng cho bước xếp hạng; tinh chỉnh thì nối vào đề tài lần trước để AI không quên đề tài ban đầu.
+  async function find(topic, filters, { context, at, parseFailed }) {
     const { result } = await matchService.suggest(topic, filters, { at, parseFailed });
     return {
       type: 'results',
@@ -144,7 +144,8 @@ export function createChatService({ config, ai, matchService, qa, countries, now
     if (context.turn >= limits.chatMaxTurns) return { type: 'limit', maxTurns: limits.chatMaxTurns, context };
 
     if (presetFilters) {
-      return find(text, validateFilters(presetFilters, { countries }), { intent: 'find', context, at, parseFailed: false });
+      // Bỏ chip: bộ lọc đã sửa, đề tài giữ nguyên ("Bỏ Châu Á" không phải đề tài).
+      return find(context.topic || text, validateFilters(presetFilters, { countries }), { context, at, parseFailed: false });
     }
     if (typeof askSeries === 'string' && qa.hasSeries(askSeries)) {
       return ask(text, { queries: [], seriesKeys: [askSeries], context, at, aiDown: false });
@@ -158,8 +159,10 @@ export function createChatService({ config, ai, matchService, qa, countries, now
         return { ...(await ask(text, { queries: routed.queries, context, at, aiDown: routed.parseFailed })), ...(routed.parseFailed && { parseFailed: true }) };
       case 'unclear':
         return { type: 'clarify', reason: 'unclear', parseFailed: true, context: { ...context, turn: context.turn + 1 } };
-      default: // find, refine
-        return find(text, routed.filters, { intent: routed.intent, context, at, parseFailed: routed.parseFailed });
+      default: { // find, refine
+        const topic = routed.intent === 'refine' && context.topic ? `${context.topic} ${text}`.slice(-TOPIC_MAX) : text;
+        return find(topic, routed.filters, { context, at, parseFailed: routed.parseFailed });
+      }
     }
   }
 

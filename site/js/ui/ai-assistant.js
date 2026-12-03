@@ -67,12 +67,16 @@ export function initAiAssistant({ apiBase }) {
   fullLink.append(createIcon('right'));
   foot.append(note, fullLink);
 
-  panel.append(head, body, foot);
+  // Ô "Hỏi tiếp" ghim ở đáy panel, ngoài vùng cuộn; chỉ hiện sau khi đã có kết quả.
+  const composerHost = element('div', 'ai-panel__composer');
+  composerHost.hidden = true;
+
+  panel.append(head, body, composerHost, foot);
   root.append(panel, fab);
   document.body.append(root);
 
   const session = bindAiSession({
-    apiBase, form, textarea, hint, submit, status, output,
+    apiBase, form, textarea, hint, submit, status, output, composerHost,
     renderResults: (results, now) => createResultList(results, now, { compact: true }),
     onViewChange(view) {
       panel.dataset.view = view;
@@ -108,6 +112,8 @@ export function initAiAssistant({ apiBase }) {
       // đợi một khung hình để transition chạy từ trạng thái đóng sang mở
       requestAnimationFrame(() => { panel.dataset.state = 'open'; });
       focusStart();
+      // Đã có hội thoại thì mở ra là thấy lượt mới nhất, như khung chat thông thường.
+      if (output.querySelector('.ai-thread > li')) body.scrollTop = body.scrollHeight;
       return;
     }
     panel.dataset.state = 'closed';
@@ -128,7 +134,7 @@ export function initAiAssistant({ apiBase }) {
     if (event.key === 'Escape' && (inside || active === document.body || fullscreen.matches)) {
       setOpen(false);
     } else if (event.key === 'Tab' && fullscreen.matches) {
-      const stops = [...panel.querySelectorAll('a[href], button:not(:disabled), textarea')]
+      const stops = [...panel.querySelectorAll('a[href], button:not(:disabled), textarea, input:not(:disabled)')]
         .filter((node) => node.getClientRects().length);
       const edge = event.shiftKey ? stops[0] : stops.at(-1);
       if (inside && active !== edge) return;

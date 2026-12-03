@@ -121,6 +121,14 @@ describe('find và refine', () => {
     assert.ok(!gemini.calls[0].user.includes('<previous_filters>'));
   });
 
+  test('bỏ chip: bước xếp hạng vẫn nhận đề tài ban đầu, không phải câu "Bỏ …"', async () => {
+    const { gemini } = await chatWith([pickTwo], {
+      message: 'Bỏ “Châu Á”', filters: { fields: ['SC'], keywords: ['security'] },
+      context: { topic: 'bảo mật AI agent', filters: { region: 'asia' }, turn: 1 },
+    });
+    assert.ok(gemini.calls[0].user.includes('<request>\nbảo mật AI agent\n</request>'));
+  });
+
   test('lạc đề → offTopic, không gọi thêm AI', async () => {
     const { gemini, result } = await chatWith([routed('offTopic')], { message: 'viết cho tôi bài thơ mùa thu' });
     assert.equal(result.type, 'offTopic');

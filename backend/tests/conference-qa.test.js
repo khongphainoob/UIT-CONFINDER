@@ -29,7 +29,7 @@ test('describe: dữ liệu và các dòng hiển thị lấy từ catalog, kèm
   assert.equal(cvpr.data.deadlineStatus, 'upcoming');
   assert.deepEqual(cvpr.data.topics, ['object detection', '3d vision', 'image segmentation']);
   const rows = Object.fromEntries(cvpr.rows.map((row) => [row.label, row]));
-  assert.match(rows['Hạn nộp'].value, /abstract 11\/11\/2026, full paper 17\/11\/2026 \(hạn gần nhất còn 11 ngày\)/);
+  assert.match(rows['Hạn nộp'].value, /abstract 11\/11\/2026, full paper 17\/11\/2026 \(hạn gần nhất còn 10 ngày\)/);
   assert.equal(rows['Chủ đề'].value, 'object detection, 3d vision, image segmentation');
   assert.equal(rows['Trang CFP'].href, 'https://cvpr.thecvf.com/cfp');
 });
@@ -54,7 +54,7 @@ test('kỳ cũ đã đóng và không còn kỳ mới: báo đã đóng hạn', 
 });
 
 test('checkAnswer nhận câu chỉ dùng năm, ngày, số có trong dữ liệu', () => {
-  const ok = 'CVPR 2027 thuộc lĩnh vực trí tuệ nhân tạo, hạn abstract 11/11/2026, còn 11 ngày nữa.';
+  const ok = 'CVPR 2027 thuộc lĩnh vực trí tuệ nhân tạo, hạn abstract 11/11/2026, còn 10 ngày nữa.';
   assert.equal(qa.checkAnswer(ok, [cvpr]), ok);
 });
 

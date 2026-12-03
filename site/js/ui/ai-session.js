@@ -6,6 +6,10 @@ import {
   DESCRIPTION_MAX, calendarHref, describeRelaxed, filtersToChips, removeFilterChip, requestMatch,
   safeExploreHref, summarizeDescription, validateDescription,
 } from '../ai-match-client.js';
+import {
+  CHAT_MAX_TURNS, CHAT_MESSAGE_MAX, CHAT_SUGGESTIONS, contextFromMatch, createChatStore, pickStorage,
+  requestChat, safeHref, slimTurn, validateChatMessage,
+} from '../ai-chat-client.js';
 import { createIcon } from '../common.js';
 import { formatDateGMT7, formatTimeGMT7, getCountdownText, getNextSubmission, getUrgencyInfo } from '../deadline-utils.js';
 import { ROUTES } from '../routes.js';
@@ -146,14 +150,107 @@ export function createResultList(results, now, { compact = false, savedIds = [],
   return list;
 }
 
+// ---------- Khung hỏi tiếp (hội thoại sau câu hỏi đầu tiên) ----------
+const CLARIFY_TEXT = {
+  notFound: (queries) => `Trong dữ liệu không có hội nghị “${queries.join('”, “')}”. Hãy thử tên viết tắt, ví dụ CVPR.`,
+  unclear: () => 'Mình chưa hiểu ý bạn. Hãy nói rõ hơn: đề tài, khu vực, hạng, hoặc tên một hội nghị cụ thể.',
+  ambiguous: () => 'Có nhiều hội nghị trùng tên này. Bạn muốn hỏi về hội nghị nào?',
+};
+const OFF_TOPIC_TEXT = 'Mình chỉ giúp tìm hội nghị và giải đáp thông tin về hội nghị. Hãy hỏi về đề tài, hoặc về một hội nghị cụ thể.';
+const BUSY_NOTE = 'AI đang bận nên mình trả lời trực tiếp từ dữ liệu.';
+
+// Bảng "Thông tin từ dữ liệu" của một hội nghị: mọi dòng do server dựng từ catalog, link chỉ nhận http/https.
+function createFactsTable(conference) {
+  const box = element('details', 'ai-facts');
+  box.open = true;
+  const summary = element('summary', '', 'Thông tin từ dữ liệu');
+  const list = element('dl', 'ai-facts__list');
+  for (const row of conference.rows) {
+    list.append(element('dt', '', row.label));
+    const value = element('dd');
+    const href = row.href ? safeHref(row.href) : '';
+    if (href) {
+      const link = element('a', '', row.value);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      value.append(link);
+    } else {
+      value.textContent = row.value;
+    }
+    list.append(value);
+  }
+  const detail = element('a', 'ai-facts__detail', 'Mở trang chi tiết hội nghị');
+  detail.href = `${ROUTES.conference}?id=${encodeURIComponent(conference.id)}`;
+  box.append(summary, list, detail);
+  return box;
+}
+
+// Nội dung một lượt trả lời của hệ thống; onChoose(seriesKey) khi người dùng chọn hội nghị bị trùng tên.
+function createAssistantTurn(data, { onChoose, onReset }) {
+  const body = element('div', 'ai-turn__body');
+  const note = (text) => body.append(element('p', 'ai-turn__note', text));
+  if (data.type === 'answer') {
+    body.append(element('p', 'ai-turn__text', data.answer));
+    if (data.answerSource === 'template' || data.parseFailed) note(BUSY_NOTE);
+    for (const conference of data.conferences ?? []) body.append(createFactsTable(conference));
+  } else if (data.type === 'results') {
+    body.append(element('p', 'ai-turn__text', data.count !== undefined
+      ? `Đã cập nhật danh sách phía trên: ${data.count} gợi ý.`
+      : `Đã cập nhật danh sách phía trên: ${data.results.length} gợi ý.`));
+    if (data.parseFailed) note('AI đang bận, đây là kết quả tìm theo từ khóa.');
+  } else if (data.type === 'clarify') {
+    body.append(element('p', 'ai-turn__text', CLARIFY_TEXT[data.reason]?.(data.queries ?? []) ?? CLARIFY_TEXT.unclear()));
+    if (data.reason === 'ambiguous') {
+      const options = element('div', 'ai-turn__options');
+      for (const option of data.options) {
+        const button = element('button', 'ai-chip', option.label);
+        button.type = 'button';
+        button.addEventListener('click', () => onChoose(option));
+        options.append(button);
+      }
+      body.append(options);
+    }
+    if (data.parseFailed) note(BUSY_NOTE);
+  } else if (data.type === 'limit') {
+    body.append(element('p', 'ai-turn__text', `Cuộc trò chuyện đã đủ ${data.maxTurns ?? CHAT_MAX_TURNS} lượt. Bấm “Bắt đầu lại” để hỏi tiếp.`));
+    const reset = element('button', 'button button--outline', 'Bắt đầu lại');
+    reset.type = 'button';
+    reset.addEventListener('click', onReset);
+    body.append(reset);
+  } else {
+    body.append(element('p', 'ai-turn__text', OFF_TOPIC_TEXT));
+  }
+  return body;
+}
+
+function createTurnItem(role, content) {
+  const item = element('li', `ai-turn ai-turn--${role}`);
+  item.append(element('span', 'visually-hidden', role === 'user' ? 'Bạn: ' : 'Hệ thống: '));
+  item.append(content);
+  return item;
+}
+
 /**
  * @param {{ apiBase: string, form: HTMLFormElement, textarea: HTMLTextAreaElement, hint: HTMLElement,
  *           submit: HTMLButtonElement, status: HTMLElement, output: HTMLElement,
  *           renderResults: (results: object[], now: number) => Node,
  *           onResult?: (description: string) => void,
- *           onViewChange?: (view: 'ask' | 'result') => void }} options
+ *           onViewChange?: (view: 'ask' | 'result') => void,
+ *           composerHost?: HTMLElement }} options composerHost: nơi đặt ô "Hỏi tiếp" (widget ghim ở đáy panel);
+ *   bỏ trống thì ô nhập nằm ngay dưới luồng hội thoại.
  */
-export function bindAiSession({ apiBase, form, textarea, hint, submit, status, output, renderResults, onResult, onViewChange }) {
+export function bindAiSession({ apiBase, form, textarea, hint, submit, status, output, renderResults, onResult, onViewChange, composerHost = null }) {
+  // Hội thoại sau câu hỏi đầu tiên. Server không lưu gì: context do server trả về, ở đây giữ và gửi lại mỗi lượt;
+  // sessionStorage giữ cho tới khi đóng tab để chuyển trang hay tải lại không mất (mô tả ở docs/ai-assistant.md).
+  const store = createChatStore(pickStorage());
+  let context = null;      // { filters, conferences, topic, turn }
+  let turns = [];          // [{ message, display, data }]: dựng lại luồng hội thoại sau khi tải lại trang
+  let currentData = null;  // kết quả đang hiện ở khối phía trên
+  let resultsBlock = null;
+  let chat = null;
+  let chatBusy = false;
+  let chatCooldown = null;
   let lastFilters = null;
   let lastDescription = '';
   let progressTimer = null;
@@ -236,7 +333,8 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     button.type = 'button';
     button.append(chip.label, createIcon('x'));
     button.setAttribute('aria-label', `Bỏ ${chip.label} rồi gợi ý lại`);
-    button.addEventListener('click', () => run(lastDescription, removeFilterChip(filters, chip.key)));
+    // Bỏ một tiêu chí là một lượt trong hội thoại: bỏ qua bước AI đọc câu hỏi, giữ nguyên đề tài.
+    button.addEventListener('click', () => followUp(`Bỏ “${chip.label}”`, { filters: removeFilterChip(filters, chip.key) }));
     return button;
   }
 
@@ -287,12 +385,9 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     return wrap;
   }
 
-  function renderData(data) {
-    if (data.offTopic) {
-      output.replaceChildren(element('p', 'ai-info', 'Mình chỉ giúp tìm hội nghị để nộp bài. Hãy mô tả đề tài nghiên cứu và mong muốn của bạn.'));
-      status.textContent = 'Yêu cầu không liên quan tới tìm hội nghị.';
-      return;
-    }
+  // Khối kết quả: chip "AI hiểu là", ghi chú, danh sách, link sang trang Hội nghị. Hỏi tiếp thay khối này khi danh sách đổi.
+  function buildResultsBlock(data) {
+    const block = element('div', 'ai-results-block');
     const nodes = [renderUnderstood(data.parsedFilters)];
     const relaxed = describeRelaxed(data.relaxed);
     if (relaxed) nodes.push(element('p', 'ai-info', relaxed));
@@ -307,8 +402,196 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     const more = element('a', 'button button--outline ai-output__more', 'Xem và lọc tiếp trong trang Hội nghị');
     more.href = safeExploreHref(data.exploreUrl);
     nodes.push(more);
-    output.replaceChildren(...nodes);
+    block.append(...nodes);
+    return block;
+  }
+
+  function renderData(data) {
+    if (data.offTopic) {
+      output.replaceChildren(element('p', 'ai-info', 'Mình chỉ giúp tìm hội nghị để nộp bài. Hãy mô tả đề tài nghiên cứu và mong muốn của bạn.'));
+      status.textContent = 'Yêu cầu không liên quan tới tìm hội nghị.';
+      return;
+    }
+    currentData = data;
+    resultsBlock = buildResultsBlock(data);
+    output.replaceChildren(resultsBlock);
+    mountChat();
     status.textContent = data.results.length ? `Có ${data.results.length} gợi ý.` : 'Không có gợi ý.';
+  }
+
+  // ---------- hỏi tiếp ----------
+
+  function persist() {
+    if (context && currentData) store.save({ description: lastDescription, current: currentData, turns, context });
+  }
+
+  function createChat() {
+    const thread = element('section', 'ai-chat');
+    thread.setAttribute('aria-label', 'Hỏi tiếp');
+    const head = element('div', 'ai-chat__head');
+    const reset = element('button', 'button button--ghost ai-chat__reset', 'Bắt đầu lại');
+    reset.type = 'button';
+    reset.addEventListener('click', startOver);
+    head.append(element('h3', 'ai-chat__title', 'Hỏi tiếp'), reset);
+    const list = element('ol', 'ai-thread');
+    list.setAttribute('aria-live', 'polite'); // trình đọc màn hình đọc lượt trả lời mới
+    thread.append(head, list);
+
+    const composer = element('form', 'ai-composer');
+    composer.noValidate = true;
+    const suggestions = element('div', 'ai-composer__suggestions');
+    suggestions.setAttribute('aria-label', 'Câu gợi ý');
+    const label = element('label', 'field ai-composer__field');
+    label.append(element('span', 'visually-hidden', 'Hỏi tiếp hoặc tinh chỉnh kết quả'));
+    const input = element('input');
+    input.type = 'text';
+    input.maxLength = CHAT_MESSAGE_MAX;
+    input.autocomplete = 'off';
+    input.placeholder = 'Hỏi tiếp: chỉ lấy CORE A, CVPR hạn khi nào…';
+    label.append(input);
+    for (const text of CHAT_SUGGESTIONS) {
+      const chip = element('button', 'ai-chip', text);
+      chip.type = 'button';
+      chip.addEventListener('click', () => { input.value = text; input.focus(); });
+      suggestions.append(chip);
+    }
+    const send = element('button', 'button', 'Gửi');
+    send.type = 'submit';
+    const row = element('div', 'ai-composer__row');
+    row.append(label, send);
+    const meta = element('p', 'ai-composer__meta');
+    composer.append(suggestions, row, meta);
+    composer.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      const check = validateChatMessage(text);
+      if (!check.ok) {
+        meta.textContent = check.message;
+        input.focus();
+        return;
+      }
+      input.value = '';
+      followUp(text);
+    });
+    return { thread, list, composer, input, send, meta, suggestions };
+  }
+
+  function mountChat() {
+    chat = createChat();
+    output.append(chat.thread);
+    (composerHost ?? output).append(chat.composer);
+    if (composerHost) composerHost.hidden = false;
+    updateChatMeta();
+  }
+
+  function unmountChat() {
+    chat?.thread.remove();
+    chat?.composer.remove();
+    if (composerHost) composerHost.hidden = true;
+    chat = null;
+  }
+
+  // Số lượt còn lại, và khóa ô nhập khi đang chờ, đang bị giới hạn tần suất hoặc đã hết lượt.
+  function updateChatMeta() {
+    if (!chat) return;
+    const left = CHAT_MAX_TURNS - (context?.turn ?? 0);
+    chat.meta.textContent = left > 0 ? `Còn ${left} lượt hỏi tiếp.` : `Đã đủ ${CHAT_MAX_TURNS} lượt. Bấm “Bắt đầu lại” để hỏi tiếp.`;
+    chat.input.disabled = chat.send.disabled = chatBusy || left <= 0 || chatCooldown !== null;
+    chat.suggestions.hidden = turns.length > 0;
+  }
+
+  function resetConversation() {
+    clearTimeout(chatCooldown);
+    chatCooldown = null;
+    unmountChat();
+    context = null;
+    turns = [];
+    currentData = null;
+    resultsBlock = null;
+    chatBusy = false;
+    store.clear();
+  }
+
+  function startOver() {
+    resetConversation();
+    output.replaceChildren();
+    lastDescription = '';
+    lastFilters = null;
+    textarea.value = '';
+    updateCount();
+    status.textContent = '';
+    setView('ask');
+    textarea.focus();
+  }
+
+  function appendTurn(turn) {
+    const handlers = {
+      onReset: startOver,
+      onChoose: (option) => followUp(turn.message, { askSeries: option.seriesKey, display: `Chọn: ${option.label}` }),
+    };
+    chat.list.append(
+      createTurnItem('user', element('p', 'ai-turn__text', turn.display ?? turn.message)),
+      createTurnItem('assistant', createAssistantTurn(turn.data, handlers)),
+    );
+  }
+
+  async function followUp(message, { filters = null, askSeries = null, display = message } = {}) {
+    if (!chat || chatBusy || !context) return;
+    const hadFocus = chat.composer.contains(document.activeElement);
+    chatBusy = true;
+    updateChatMeta();
+    const asked = createTurnItem('user', element('p', 'ai-turn__text', display));
+    const pending = createTurnItem('assistant', createThinking());
+    chat.list.append(asked, pending);
+    status.textContent = 'Đang trả lời…';
+    const result = await requestChat({ apiBase, message, context, filters, askSeries });
+    chatBusy = false;
+    pending.remove();
+    status.textContent = '';
+    if (!chat) return; // người dùng bấm "Bắt đầu lại" trong lúc chờ
+    if (!result.ok) {
+      const alert = element('div', 'ai-alert');
+      alert.setAttribute('role', 'alert');
+      alert.append(createIcon('alert'), element('p', '', result.error.message));
+      chat.list.append(createTurnItem('assistant', alert));
+      if (result.error.retryAfter > 0) {
+        chatCooldown = setTimeout(() => { chatCooldown = null; updateChatMeta(); }, result.error.retryAfter * 1000);
+      }
+    } else {
+      const { data } = result;
+      context = data.context;
+      if (data.type === 'results') {
+        currentData = data;
+        lastFilters = data.parsedFilters;
+        const block = buildResultsBlock(data);
+        resultsBlock.replaceWith(block);
+        resultsBlock = block;
+      }
+      const turn = { message, display, data: slimTurn(data) };
+      turns.push(turn);
+      asked.remove(); // appendTurn dựng lại cả cặp hỏi–đáp, giống lúc khôi phục từ sessionStorage
+      appendTurn(turn);
+      persist();
+    }
+    updateChatMeta();
+    chat.list.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    if (hadFocus && !chat.input.disabled) chat.input.focus();
+  }
+
+  // Tải lại trang hoặc chuyển trang trong cùng tab: dựng lại kết quả và luồng hội thoại đã lưu.
+  function restore(saved) {
+    lastDescription = saved.description;
+    lastFilters = saved.current.parsedFilters;
+    textarea.value = saved.description;
+    updateCount();
+    context = saved.context;
+    turns = saved.turns;
+    currentData = saved.current;
+    resultsBlock = buildResultsBlock(currentData);
+    output.replaceChildren(resultsBlock);
+    mountChat();
+    for (const turn of turns) appendTurn(turn);
+    setView('result');
   }
 
   async function run(description, filters = null) {
@@ -316,6 +599,7 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     // Câu mới mà gửi lỗi thì lần thử lại không được dùng bộ lọc của câu cũ.
     if (description !== lastDescription) lastFilters = null;
     lastDescription = description;
+    resetConversation(); // câu hỏi đầu tiên mới là một cuộc trò chuyện mới
     // Form sắp bị ẩn nên focus trong đó sẽ rơi về body; nhớ lại để trả focus khi xong.
     const hadFocus = form.contains(document.activeElement) || output.contains(document.activeElement);
     setBusy(true);
@@ -327,7 +611,9 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
       setView('ask');
     } else {
       lastFilters = result.data.parsedFilters;
+      if (!result.data.offTopic) context = contextFromMatch(result.data, description);
       renderData(result.data);
+      persist();
       setView(result.data.offTopic ? 'ask' : 'result');
       onResult?.(description);
     }
@@ -358,8 +644,13 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     run(description, description === lastDescription ? lastFilters : null);
   });
 
+  const saved = store.load();
+  if (saved) restore(saved);
+
   return {
     run,
+    // Mô tả của câu hỏi đầu tiên đang hiện (đã khôi phục từ sessionStorage hoặc vừa hỏi).
+    get description() { return lastDescription; },
     fill(text) {
       textarea.value = text;
       updateCount();

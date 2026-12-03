@@ -74,26 +74,27 @@ export function safeExploreHref(url) {
   return typeof url === 'string' && /^conferences\.html(\?[^#\s]*)?$/.test(url) ? url : 'conferences.html';
 }
 
-function isValidResult(data) {
+export function isValidResult(data) {
   return data && typeof data === 'object'
     && Array.isArray(data.results)
     && data.results.every((item) => item && typeof item.id === 'string' && item.edition && item.edition.id === item.id);
 }
 
 /**
- * Gọi POST /api/match. Không throw: luôn trả { ok: true, data } hoặc { ok: false, error }.
+ * Gọi POST tới backend. Không throw: luôn trả { ok: true, data } hoặc { ok: false, error }.
  * error = { code, message, retryAfter } để widget hiển thị và đếm ngược khi bị giới hạn.
+ * validate(data) kiểm tra dữ liệu 200 đúng hình dạng nơi gọi cần.
  */
-export async function requestMatch({ apiBase, description, filters = null, fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS }) {
+export async function postApi({ apiBase, path, body, validate, fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS }) {
   const base = normalizeApiBase(apiBase);
   if (!base) return { ok: false, error: { code: 'NOT_CONFIGURED', message: 'Chưa cấu hình máy chủ AI.', retryAfter: 0 } };
 
   let response;
   try {
-    response = await fetchImpl(`${base}/api/match`, {
+    response = await fetchImpl(`${base}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(filters ? { description, filters } : { description }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
@@ -109,7 +110,7 @@ export async function requestMatch({ apiBase, description, filters = null, fetch
   }
 
   if (response.ok) {
-    return isValidResult(data)
+    return validate(data)
       ? { ok: true, data }
       : { ok: false, error: { code: 'BAD_RESPONSE', message: ERROR_MESSAGES.BAD_RESPONSE, retryAfter: 0 } };
   }
@@ -120,6 +121,13 @@ export async function requestMatch({ apiBase, description, filters = null, fetch
   const serverMessage = typeof data?.message === 'string' ? data.message : '';
   const message = response.status === 429 ? ERROR_MESSAGES.RATE_LIMITED : serverMessage || ERROR_MESSAGES.DEFAULT;
   return { ok: false, error: { code, message, retryAfter } };
+}
+
+// Gọi POST /api/match (câu hỏi đầu tiên, hoặc gửi lại với bộ lọc đã sửa).
+export function requestMatch({ apiBase, description, filters = null, ...options }) {
+  return postApi({
+    apiBase, path: '/api/match', body: filters ? { description, filters } : { description }, validate: isValidResult, ...options,
+  });
 }
 
 /**

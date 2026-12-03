@@ -85,7 +85,7 @@ export function createConferenceQa(catalog) {
     const nextDeadline = next && {
       type: DEADLINE_LABELS[next.type] ?? next.type,
       date: formatDateGMT7(next.instant),
-      daysLeft: Math.max(0, Math.ceil((next.targetTime - at) / DAY_MS)),
+      daysLeft: Math.max(0, Math.floor((next.targetTime - at) / DAY_MS)), // làm tròn xuống: khớp "còn 57 ngày 3 giờ" trên thẻ hội nghị
     };
     const data = {
       acronym: edition.acronym,
