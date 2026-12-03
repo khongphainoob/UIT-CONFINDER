@@ -91,6 +91,19 @@ export function validateFilters(raw, { countries = [] } = {}) {
   return filters;
 }
 
+/**
+ * Chồng bộ lọc mới (rút từ câu "chỉ lấy CORE A", "thêm Singapore") lên bộ lọc lần trước.
+ * Chỉ dùng khi không có AI; có AI thì AI trả luôn bộ lọc đã gộp. Điều kiện nào câu mới không nhắc thì giữ nguyên.
+ * Không hiểu được lời bỏ điều kiện ("bỏ châu Á"): việc đó cần AI hoặc bấm bỏ chip.
+ */
+export function mergeFilters(previous, update) {
+  const next = { ...previous };
+  for (const key of ['region', 'ccfMin', 'coreMin', 'withinDays']) if (update[key] !== null) next[key] = update[key];
+  if (update.kind !== 'any') next.kind = update.kind;
+  for (const key of ['countries', 'fields', 'keywords']) if (update[key].length) next[key] = [...update[key]];
+  return next;
+}
+
 // Hạng tối thiểu → danh sách hạng được nhận: ccfMin 'B' → ['A', 'B'].
 export function ranksAtLeast(minimum, order) {
   const index = order.indexOf(minimum);

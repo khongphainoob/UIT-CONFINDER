@@ -1,6 +1,9 @@
-// Dựng mọi đối tượng dùng chung một lần khi khởi động: SQLite, chỉ mục BM25, ngân sách AI, dịch vụ gợi ý.
+// Dựng mọi đối tượng dùng chung một lần khi khởi động: SQLite, chỉ mục BM25, ngân sách AI, dịch vụ gợi ý và chatbot.
 // server.js và test cùng gọi hàm này nên test chạy đúng cấu hình như server thật.
 import { createAiBudget } from './ai-budget.js';
+import { createAiClient } from './ai-client.js';
+import { createChatService } from './chat.js';
+import { createConferenceQa } from './conference-qa.js';
 import { createDatabase } from './db.js';
 import { generateJson } from './gemini.js';
 import { createMatchService } from './match.js';
@@ -19,8 +22,12 @@ export function createServices({ config, catalog, generate = generateJson, now =
     maxConcurrent: config.limits.aiMaxConcurrent,
     now,
   });
+  // Một cổng gọi Gemini cho cả gợi ý và chatbot, nên mọi lượt gọi dùng chung ngân sách.
+  const ai = createAiClient({ config, budget, generate });
   const matchService = createMatchService({
-    config, catalog, db, index, budget, countries: catalog.countries, generate, now,
+    config, catalog, db, index, budget, countries: catalog.countries, generate, now, ai,
   });
-  return { db, index, budget, matchService, now };
+  const qa = createConferenceQa(catalog);
+  const chatService = createChatService({ config, ai, matchService, qa, countries: catalog.countries, now });
+  return { db, index, budget, matchService, chatService, now };
 }

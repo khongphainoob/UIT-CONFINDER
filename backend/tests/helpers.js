@@ -44,9 +44,9 @@ export function candidatesOf(request) {
   return match ? JSON.parse(match[1]) : [];
 }
 
-export async function createTestServices({ generate, env, now = () => FIXED_NOW } = {}) {
+export async function createTestServices({ generate, env, now = () => FIXED_NOW, catalog: customCatalog } = {}) {
   const config = testConfig(env);
-  const catalog = await getCatalog();
+  const catalog = customCatalog ?? await getCatalog();
   const services = createServices({ config, catalog, generate, now });
   return { config, catalog, ...services };
 }
@@ -78,3 +78,20 @@ export const PARSE_SECURITY_ASIA = {
   fields: ['SC'],
   keywords: ['LLM security', 'prompt injection', 'adversarial machine learning'],
 };
+
+// Câu trả lời mẫu của bước phân loại ý định trong /api/chat (đã theo ROUTER_SCHEMA).
+export function routed(intent, extra = {}) {
+  return {
+    intent, region: 'none', countries: [], ccfMin: 'none', coreMin: 'none', withinDays: 0,
+    kind: 'any', fields: [], keywords: [], conferences: [], ...extra,
+  };
+}
+
+// Catalog thật nhưng CVPR có thêm mô tả và chủ đề, như sau khi chạy crawl + enrich.
+export async function getEnrichedCatalog() {
+  const catalog = await getCatalog();
+  const editions = catalog.editions.map((edition) => (edition.seriesKey === 'AI/cvpr'
+    ? { ...edition, summary: 'Premier computer vision conference.', topics: ['object detection', '3d vision', 'image segmentation'], links: { ...edition.links, cfp: 'https://cvpr.thecvf.com/cfp' } }
+    : edition));
+  return { ...catalog, editions };
+}

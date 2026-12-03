@@ -10,6 +10,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { createConferencesRouter } from './routes/conferences.js';
+import { createChatRouter } from './routes/chat.js';
 import { createHealthRouter } from './routes/health.js';
 import { createMatchRouter } from './routes/match.js';
 
@@ -36,6 +37,7 @@ export function createApp(deps) {
   app.use('/api', createHealthRouter(deps));
   app.use('/api', createConferencesRouter(deps));
   app.use('/api', createMatchRouter(deps));
+  app.use('/api', createChatRouter(deps));
 
   app.use('/api', notFound);
   app.use(errorHandler);

@@ -143,10 +143,11 @@ function englishWords(description) {
 
 /**
  * @param {string} description câu hỏi đã làm sạch
- * @param {{ countries?: string[] }} [options] mã quốc gia có trong catalog
+ * @param {{ countries?: string[], englishFallback?: boolean }} [options] countries: mã quốc gia có trong catalog;
+ *   englishFallback: false khi câu chỉ là phần tinh chỉnh ("chỉ lấy CORE A"), để chữ "CORE" không bị coi là từ khóa đề tài
  * @returns {object} bộ lọc thô (chưa validate), cùng dạng bộ lọc AI trả về
  */
-export function parseByKeywords(description, { countries = [] } = {}) {
+export function parseByKeywords(description, { countries = [], englishFallback = true } = {}) {
   const text = normalizeText(description);
   const topics = findTopics(text);
   const { region, rest } = findRegion(text);
@@ -155,7 +156,7 @@ export function parseByKeywords(description, { countries = [] } = {}) {
   const ccf = /\bccf\s*([abc])\b/i.exec(description) ?? /\bhang\s+([abc])\b/i.exec(text);
   const core = /\bcore\s*(a\*|a|b|c)(?![a-z0-9])/i.exec(description);
   const keywords = [...new Set([...acronyms, ...topics.keywords])];
-  if (!keywords.length && !topics.fields.length) keywords.push(...englishWords(description));
+  if (englishFallback && !keywords.length && !topics.fields.length) keywords.push(...englishWords(description));
 
   return {
     region,

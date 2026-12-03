@@ -26,6 +26,14 @@ export const DEFAULT_LIMITS = Object.freeze({
   parseTimeoutMs: 8_000,
   rerankTimeoutMs: 10_000,
   // Trần toàn hệ thống: mỗi yêu cầu gợi ý tốn tối đa 2 lượt gọi Gemini.
+  // Chatbot: câu hỏi ngắn nhưng một cuộc trò chuyện gồm nhiều lượt, nên hạn mức theo IP rộng hơn /api/match.
+  // Lớp chặn thật vẫn là aiDailyBudget: hết ngân sách thì chatbot chuyển sang tìm bằng từ khóa, không dừng.
+  chatMessageMin: 2,
+  chatMessageMax: 500,
+  chatMaxTurns: 8,
+  chatPerMinute: 8,
+  chatPerDay: 60,
+  answerTimeoutMs: 10_000,
   aiDailyBudget: 300,
   aiMaxConcurrent: 4,
 });

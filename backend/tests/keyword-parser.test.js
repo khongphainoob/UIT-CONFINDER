@@ -54,6 +54,12 @@ test('không nhận ra gì tiếng Việt thì lấy từ tiếng Anh trong câu
   assert.ok(filters.keywords.includes('quantum') && filters.keywords.includes('annealing'));
 });
 
+test('englishFallback: false thì phần tinh chỉnh không sinh từ khóa đề tài', () => {
+  const text = 'chỉ lấy CORE A thôi';
+  assert.deepEqual(parseByKeywords(text, { countries, englishFallback: false }).keywords, []);
+  assert.ok(parse(text).keywords.includes('core'), 'mặc định vẫn lấy từ tiếng Anh khi không nhận ra gì');
+});
+
 test('kết quả qua validateFilters luôn hợp lệ, kể cả với chữ lạ', () => {
   for (const text of ['', '   ', '🙂🙂🙂', '<script>alert(1)</script>', 'a'.repeat(1500), "'; DROP TABLE editions; --"]) {
     const clean = validateFilters(parse(text), { countries });
