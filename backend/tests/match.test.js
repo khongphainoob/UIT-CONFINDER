@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getNextSubmission } from '../../site/js/deadline-utils.js';
 import { createAiBudget } from '../src/ai-budget.js';
-import { aiUnavailable } from '../src/errors.js';
+import { HttpError, aiUnavailable } from '../src/errors.js';
 import { orderByStatus, validateRerank } from '../src/match.js';
 import { regionMatches } from '../src/normalize.js';
 import { FIXED_NOW, PARSE_SECURITY_ASIA, candidatesOf, createTestServices, fakeGemini } from './helpers.js';
@@ -98,10 +98,85 @@ test('lọc ra rỗng thì nới dần và báo đã nới gì', async () => {
   assert.ok(result.results.length > 0);
 });
 
-test('bước 1 lỗi → 503 cho người dùng', async () => {
-  const gemini = fakeGemini([aiUnavailable()]);
+// Lỗi 503 mà model dự phòng nên thử lại (Gemini báo 429/5xx).
+function retryable() {
+  return Object.assign(aiUnavailable(), { retryable: true });
+}
+
+test('bước 1 lỗi → dùng từ điển thay AI, báo parseFailed, bỏ qua bước 5, không lưu cache', async () => {
+  const gemini = fakeGemini([aiUnavailable(), aiUnavailable()]);
   const { matchService } = await createTestServices({ generate: gemini.generate });
-  await assert.rejects(matchService.match({ description: QUESTION, filters: null }), { status: 503 });
+  const result = await matchService.match({ description: QUESTION, filters: null });
+
+  assert.equal(result.parseFailed, true);
+  assert.equal(result.rerankFailed, true);
+  assert.equal(gemini.calls.length, 1, 'AI vừa lỗi thì không gọi tiếp bước 5');
+  assert.equal(result.parsedFilters.region, 'asia');
+  assert.equal(result.parsedFilters.ccfMin, 'B');
+  assert.deepEqual(result.parsedFilters.fields, ['SC']);
+  assert.ok(result.results.length > 0);
+  assert.ok(result.results.every((item) => item.edition && item.reason === ''));
+  // Kết quả dự phòng không vào cache: lần sau AI chạy lại được thì có kết quả tốt hơn.
+  assert.equal((await matchService.match({ description: QUESTION, filters: null })).cached, false);
+});
+
+test('bước 1 bị bộ lọc an toàn chặn (422) → vẫn báo lỗi, không đổi sang từ điển', async () => {
+  const gemini = fakeGemini([new HttpError(422, 'AI_BLOCKED', 'chặn')]);
+  const { matchService } = await createTestServices({ generate: gemini.generate });
+  await assert.rejects(matchService.match({ description: QUESTION, filters: null }), { status: 422 });
+});
+
+test('hết ngân sách AI ngay từ đầu → vẫn tìm được bằng từ điển', async () => {
+  const gemini = fakeGemini([]);
+  const { matchService } = await createTestServices({ generate: gemini.generate, env: { AI_DAILY_BUDGET: '0' } });
+  const result = await matchService.match({ description: QUESTION, filters: null });
+  assert.equal(result.parseFailed, true);
+  assert.ok(result.results.length > 0);
+  assert.equal(gemini.calls.length, 0);
+});
+
+test('model chính báo 429/5xx → thử model dự phòng đúng một lần rồi dùng kết quả của nó', async () => {
+  const gemini = fakeGemini([retryable(), PARSE_SECURITY_ASIA, pickFirstThree]);
+  const { matchService } = await createTestServices({
+    generate: gemini.generate, env: { GEMINI_MODEL: 'chinh', GEMINI_FALLBACK_MODEL: 'du-phong' },
+  });
+  const result = await matchService.match({ description: QUESTION, filters: null });
+  assert.deepEqual(gemini.models, ['chinh', 'du-phong', 'chinh']);
+  assert.equal(result.parseFailed, undefined);
+  assert.equal(result.results.length, 3);
+});
+
+test('model dự phòng cũng lỗi → dùng từ điển; không thử lần thứ ba', async () => {
+  const gemini = fakeGemini([retryable(), retryable()]);
+  const { matchService } = await createTestServices({
+    generate: gemini.generate, env: { GEMINI_MODEL: 'chinh', GEMINI_FALLBACK_MODEL: 'du-phong' },
+  });
+  const result = await matchService.match({ description: QUESTION, filters: null });
+  assert.equal(gemini.calls.length, 2);
+  assert.equal(result.parseFailed, true);
+});
+
+test('lỗi không đáng thử lại (hết giờ) hoặc chưa đặt model dự phòng → không gọi lại', async () => {
+  const timeout = fakeGemini([aiUnavailable()]); // không có retryable
+  const withFallback = await createTestServices({
+    generate: timeout.generate, env: { GEMINI_MODEL: 'chinh', GEMINI_FALLBACK_MODEL: 'du-phong' },
+  });
+  await withFallback.matchService.match({ description: QUESTION, filters: null });
+  assert.equal(timeout.calls.length, 1);
+
+  const noFallback = fakeGemini([retryable()]);
+  const without = await createTestServices({ generate: noFallback.generate });
+  await without.matchService.match({ description: QUESTION, filters: null });
+  assert.equal(noFallback.calls.length, 1);
+});
+
+test('mỗi lần gọi model dự phòng đều tính vào ngân sách AI', async () => {
+  const gemini = fakeGemini([retryable(), PARSE_SECURITY_ASIA]);
+  const { matchService, budget } = await createTestServices({
+    generate: gemini.generate, env: { GEMINI_MODEL: 'chinh', GEMINI_FALLBACK_MODEL: 'du-phong', AI_DAILY_BUDGET: '2' },
+  });
+  await matchService.match({ description: QUESTION, filters: null });
+  assert.equal(budget.snapshot().used, 2);
 });
 
 test('bước 5 lỗi → vẫn trả kết quả BM25, đánh dấu rerankFailed, không lưu cache', async () => {

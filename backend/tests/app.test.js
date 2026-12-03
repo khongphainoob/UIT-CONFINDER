@@ -174,9 +174,11 @@ describe('giới hạn theo ngày', () => {
   before(async () => { ctx = await startServer({ generate: fakeGemini([]).generate, env: { GEMINI_API_KEY: '' } }); });
   after(() => ctx.server.close());
 
-  test('thiếu khóa Gemini → 503 AI_UNAVAILABLE', async () => {
+  test('thiếu khóa Gemini → vẫn 200, tìm theo từ khóa và báo parseFailed', async () => {
     const response = await postJson(`${ctx.base}/api/match`, VALID);
-    assert.equal(response.status, 503);
-    assert.equal((await response.json()).error, 'AI_UNAVAILABLE');
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.parseFailed, true);
+    assert.ok(body.results.length > 0);
   });
 });

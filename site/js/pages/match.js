@@ -70,9 +70,10 @@ if (!AI_API_BASE) {
   }));
 
   // Mở từ widget hoặc link chia sẻ: điền sẵn và gợi ý ngay. Câu vừa hỏi ở widget nằm trong cache
-  // của server nên không tốn thêm lượt AI.
+  // của server nên không tốn thêm lượt AI. Cuộc trò chuyện của widget đã khôi phục (cùng tab) thì giữ nguyên,
+  // không hỏi lại để khỏi mất các lượt hỏi tiếp.
   const question = (new URLSearchParams(window.location.search).get('q') ?? '').trim().slice(0, DESCRIPTION_MAX);
-  if (question) {
+  if (question && session.description !== question) {
     session.fill(question);
     form.requestSubmit();
   }

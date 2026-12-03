@@ -109,3 +109,23 @@ test('quá thời gian chờ → 503', async () => {
     clearTimeout(keepAlive);
   }
 });
+
+test('lỗi quá tải (429, 500, 503) đánh dấu retryable để thử model dự phòng', async () => {
+  for (const status of [429, 500, 503]) {
+    const fetchImpl = async () => new Response('busy', { status });
+    const error = await quietly(() => generateJson(GEMINI, REQUEST, { fetchImpl }).catch((e) => e));
+    assert.equal(error.status, 503);
+    assert.equal(error.retryable, true, `HTTP ${status}`);
+  }
+});
+
+test('lỗi do yêu cầu hoặc khóa (400, 403) và hết giờ không retryable', async () => {
+  for (const status of [400, 403]) {
+    const fetchImpl = async () => new Response('no', { status });
+    const error = await quietly(() => generateJson(GEMINI, REQUEST, { fetchImpl }).catch((e) => e));
+    assert.equal(error.retryable, false, `HTTP ${status}`);
+  }
+  const timeout = async () => { throw Object.assign(new Error('t'), { name: 'TimeoutError' }); };
+  const error = await quietly(() => generateJson(GEMINI, REQUEST, { fetchImpl: timeout }).catch((e) => e));
+  assert.equal(error.retryable, false);
+});
