@@ -4,10 +4,17 @@ import { HttpError, aiUnavailable } from './errors.js';
 
 export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
+// Mã HTTP đáng thử lại bằng model khác: quá tải hoặc hết quota tạm thời của model này.
+// Hết giờ (timeout) thì không thử lại: lần sau cũng sẽ chậm như vậy.
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+
 // Lỗi phía Gemini: ghi log ở server, người dùng chỉ thấy thông báo chung (không lộ chi tiết, không lộ khóa).
-function fail(message, detail) {
+// error.retryable = true báo cho match.js biết nên thử model dự phòng.
+function fail(message, detail, { retryable = false } = {}) {
   console.warn(`[gemini] ${message}${detail ? `: ${detail}` : ''}`);
-  return aiUnavailable();
+  const error = aiUnavailable();
+  error.retryable = retryable;
+  return error;
 }
 
 /**
@@ -50,7 +57,7 @@ export async function generateJson(gemini, request, { fetchImpl = fetch } = {}) 
 
   if (!response.ok) {
     const body = await response.text().catch(() => '');
-    throw fail(`HTTP ${response.status}`, body.slice(0, 300));
+    throw fail(`HTTP ${response.status}`, body.slice(0, 300), { retryable: RETRYABLE_STATUS.has(response.status) });
   }
 
   let data;

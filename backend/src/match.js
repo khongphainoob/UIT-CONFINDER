@@ -6,6 +6,7 @@ import { pruneMatchCache, queryEditionIds, readMatchCache, writeMatchCache } fro
 import { HttpError, aiUnavailable } from './errors.js';
 import { relaxFilters, toExploreUrl, validateFilters } from './filters.js';
 import { generateJson } from './gemini.js';
+import { parseByKeywords } from './keyword-parser.js';
 import {
   MAX_RESULTS, PARSE_SCHEMA, PARSE_SYSTEM, PROMPT_VERSION, RERANK_SCHEMA, RERANK_SYSTEM,
   buildParseUser, buildRerankUser,
@@ -136,17 +137,32 @@ export function validateRerank(raw, candidateIds) {
 export function createMatchService({ config, catalog, db, index, budget, countries, generate = generateJson, now = Date.now }) {
   const editionsById = new Map(catalog.editions.map((edition) => [edition.id, edition]));
   const latestYears = latestYearBySeries(catalog.editions);
-  const timeoutMs = config.limits.geminiTimeoutMs;
 
-  async function callGemini(request) {
-    if (!config.gemini.apiKey || !config.gemini.model) throw aiUnavailable('Server chưa cấu hình Gemini.');
+  // Một lần gọi Gemini bằng một model; luôn trả lượt về ngân sách dù thành công hay lỗi.
+  async function callModel(model, request, timeoutMs) {
     const release = budget.acquire();
     try {
-      return await generate(config.gemini, { ...request, timeoutMs });
+      return await generate({ ...config.gemini, model }, { ...request, timeoutMs });
     } finally {
       release();
     }
   }
+
+  // Gọi model chính; model chính báo 429/5xx và có GEMINI_FALLBACK_MODEL thì thử model dự phòng đúng một lần.
+  async function callGemini(request, timeoutMs) {
+    const { apiKey, model, fallbackModel } = config.gemini;
+    if (!apiKey || !model) throw aiUnavailable('Server chưa cấu hình Gemini.');
+    try {
+      return await callModel(model, request, timeoutMs);
+    } catch (error) {
+      if (!error.retryable || !fallbackModel || fallbackModel === model) throw error;
+      return callModel(fallbackModel, request, timeoutMs);
+    }
+  }
+
+  // Lỗi "AI không dùng được lúc này" (503: lỗi, hết giờ, hết ngân sách, bận, chưa cấu hình).
+  // Khác lỗi 422 (nội dung bị chặn) và lỗi lập trình: hai loại đó không đáng chuyển sang dự phòng.
+  const isAiDown = (error) => error instanceof HttpError && error.status === 503;
 
   // Bước 3: lọc SQL, rỗng thì nới dần cho tới khi có kết quả hoặc hết thứ để nới.
   function findCandidates(filters, at) {
@@ -175,15 +191,23 @@ export function createMatchService({ config, catalog, db, index, budget, countri
     if (cached) return { ...cached, results: hydrate(cached.results), cached: true };
 
     // Bước 1–2: AI phân tích câu hỏi (bỏ qua khi người dùng đã sửa chip và gửi lại bộ lọc).
+    // AI không dùng được thì đọc câu hỏi bằng từ điển (keyword-parser.js) và báo parseFailed.
     let parsedFilters = presetFilters;
+    let parseFailed = false;
     if (!parsedFilters) {
-      const raw = await callGemini({ system: PARSE_SYSTEM, user: buildParseUser(description, at), schema: PARSE_SCHEMA, temperature: 0 });
-      if (raw?.offTopic === true) {
-        const result = { offTopic: true, parsedFilters: validateFilters({}), relaxed: [], exploreUrl: toExploreUrl(validateFilters({})), results: [] };
-        writeMatchCache(db, key, result, { now: at });
-        return { ...result, cached: false };
+      try {
+        const raw = await callGemini({ system: PARSE_SYSTEM, user: buildParseUser(description, at), schema: PARSE_SCHEMA, temperature: 0 }, config.limits.parseTimeoutMs);
+        if (raw?.offTopic === true) {
+          const result = { offTopic: true, parsedFilters: validateFilters({}), relaxed: [], exploreUrl: toExploreUrl(validateFilters({})), results: [] };
+          writeMatchCache(db, key, result, { now: at });
+          return { ...result, cached: false };
+        }
+        parsedFilters = validateFilters(fromParseOutput(raw), { countries });
+      } catch (error) {
+        if (!isAiDown(error)) throw error;
+        parsedFilters = validateFilters(parseByKeywords(description, { countries }), { countries });
+        parseFailed = true;
       }
-      parsedFilters = validateFilters(fromParseOutput(raw), { countries });
     }
 
     // Bước 3–4: lọc SQL rồi BM25. AI không cho từ khóa thì dùng mô tả lĩnh vực làm từ khóa.
@@ -193,18 +217,20 @@ export function createMatchService({ config, catalog, db, index, budget, countri
       : parsedFilters.fields.map((field) => FIELD_TERMS[field]).filter(Boolean);
     const ranked = rankByKeywords(index, items.map((item) => item.edition), keywords, { limit: CANDIDATE_LIMIT });
     const base = { offTopic: false, parsedFilters, relaxed, exploreUrl: toExploreUrl(usedFilters) };
-    if (!ranked.length) return { ...base, results: [], cached: false };
+    if (!ranked.length) return { ...base, results: [], ...(parseFailed && { parseFailed }), cached: false };
+    // AI vừa lỗi ở bước 1 thì bước 5 cũng sẽ lỗi: bỏ qua để người dùng không chờ thêm, trả luôn kết quả BM25.
+    if (parseFailed) return { ...base, results: hydrate(bm25Results(ranked)), parseFailed: true, rerankFailed: true, cached: false };
 
     // Bước 5: AI chọn và giải thích. Lỗi thì vẫn trả kết quả BM25 để người dùng không trắng tay.
     const submissions = new Map(items.map((item) => [item.edition.id, item]));
     const candidates = ranked.map(({ edition }) => toCandidate(submissions.get(edition.id)));
     let picks;
     try {
-      const raw = await callGemini({ system: RERANK_SYSTEM, user: buildRerankUser(description, candidates, at), schema: RERANK_SCHEMA, temperature: 0.2 });
+      const raw = await callGemini({ system: RERANK_SYSTEM, user: buildRerankUser(description, candidates, at), schema: RERANK_SCHEMA, temperature: 0.2 }, config.limits.rerankTimeoutMs);
       picks = validateRerank(raw, candidates.map((candidate) => candidate.id));
     } catch (error) {
       // 503: Gemini lỗi, hết giờ, hết ngân sách hoặc đang bận; 422: bị bộ lọc an toàn chặn.
-      if (error instanceof HttpError && (error.status === 503 || error.status === 422)) {
+      if (isAiDown(error) || (error instanceof HttpError && error.status === 422)) {
         return { ...base, results: hydrate(bm25Results(ranked)), rerankFailed: true, cached: false };
       }
       throw error;

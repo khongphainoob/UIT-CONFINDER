@@ -21,11 +21,11 @@ Quyết định thiết kế: QĐ8, QĐ9 trong [t5-feedback-improvement-plan.md]
 | Bước | Ở đâu | Làm gì | Khi lỗi |
 |---|---|---|---|
 | 0 | `match.js` | Tra cache 24 giờ theo SHA-256 của (phiên bản prompt, mô tả đã chuẩn hóa, bộ lọc) | — |
-| 1 | `prompts.js` + `gemini.js` | Gemini đọc câu hỏi, trả JSON bộ lọc theo `PARSE_SCHEMA`. **Bỏ qua** khi request có `filters` (người dùng sửa chip) | 503 cho người dùng |
+| 1 | `prompts.js` + `gemini.js` | Gemini đọc câu hỏi, trả JSON bộ lọc theo `PARSE_SCHEMA`, chờ tối đa 8 giây. **Bỏ qua** khi request có `filters` (người dùng sửa chip). Model chính báo 429/5xx thì thử `GEMINI_FALLBACK_MODEL` đúng một lần | `keyword-parser.js` đọc câu hỏi bằng từ điển Việt–Anh và luật (khu vực, hạng, thời gian), trả `parseFailed: true`, bỏ qua bước 5, không lưu cache |
 | 2 | `filters.js` `validateFilters` | Chỉ giữ giá trị trong danh sách cho phép; giá trị lạ bị bỏ, không throw | — |
 | 3 | `db.js` `queryEditionIds` | SQL lọc cứng: khu vực (gồm vùng con), quốc gia, hạng tối thiểu, lĩnh vực, còn hạn trong N ngày. Mỗi hội nghị giữ 1 kỳ (`pickOnePerSeries`). Rỗng thì `relaxFilters` nới dần: thời gian → khu vực → hạng → lĩnh vực | — |
 | 4 | `retrieval.js` `rankByKeywords` | BM25 theo **từ khóa tiếng Anh AI đã mở rộng** (không phải nguyên câu người dùng), cộng điểm cụm từ liền nhau và tên viết tắt; lấy 20 | — |
-| 5 | `prompts.js` + `gemini.js` | Gemini chọn ≤ 5 trong 20, kèm điểm và lý do tiếng Việt. `validateRerank` bỏ ID không có trong 20, bỏ trùng, kẹp điểm, cắt độ dài | Trả 5 kết quả BM25, `rerankFailed: true`, không lưu cache |
+| 5 | `prompts.js` + `gemini.js` | Gemini chọn ≤ 5 trong 20, kèm điểm và lý do tiếng Việt. `validateRerank` bỏ ID không có trong 20, bỏ trùng, kẹp điểm, cắt độ dài | Chờ tối đa 10 giây. Trả 5 kết quả BM25, `rerankFailed: true`, không lưu cache |
 
 Vì sao BM25 trên nguyên câu không đủ: người dùng viết "bảo mật" còn dữ liệu là "security"; viết "prompt injection" còn CFP ghi "LLM security". Bước 1 dịch và thêm từ đồng nghĩa nên bước 4 mới khớp được.
 
@@ -49,11 +49,12 @@ Response 200:
   "exploreUrl": "conferences.html?field=SC&ccf=A&ccf=B&region=asia",
   "results": [{ "id": "…", "score": 92, "reason": "…", "matchedTopics": ["…"], "edition": { "…": "edition đầy đủ theo contracts.md, thêm country/region" } }],
   "cached": false,
+  "parseFailed": true,
   "rerankFailed": true
 }
 ```
 
-`rerankFailed` chỉ có khi bước 5 lỗi. `offTopic: true` thì `results` rỗng.
+`parseFailed` chỉ có khi bước 1 lỗi và server tìm bằng từ khóa (kèm `rerankFailed`, vì bước 5 bị bỏ qua). `rerankFailed` có khi bước 5 lỗi. `offTopic: true` thì `results` rỗng.
 
 | Mã | `error` | Khi nào |
 |---|---|---|
@@ -61,9 +62,8 @@ Response 200:
 | 413 | `PAYLOAD_TOO_LARGE` | Body trên 10 KB |
 | 422 | `AI_BLOCKED` | Bộ lọc an toàn của Gemini chặn câu hỏi |
 | 429 | `RATE_LIMITED` | Quá 5 lần/phút hoặc 20 lần/ngày mỗi IP; có `retryAfter` và header `Retry-After` |
-| 503 | `AI_UNAVAILABLE` | Chưa cấu hình, Gemini lỗi/hết giờ/hết quota ở bước 1 |
-| 503 | `AI_BUSY` | Quá 4 yêu cầu AI đang chạy cùng lúc; `retryAfter: 5` |
-| 503 | `AI_BUDGET_EXHAUSTED` | Cả hệ thống đã dùng hết lượt AI trong ngày |
+
+Gemini lỗi, hết giờ, hết quota, quá 4 yêu cầu AI đồng thời, hết ngân sách trong ngày hoặc chưa cấu hình khóa **không còn trả 503** cho `/api/match`: server chuyển sang tìm bằng từ khóa và trả 200 kèm `parseFailed: true`. Các mã `AI_UNAVAILABLE`, `AI_BUSY`, `AI_BUDGET_EXHAUSTED` chỉ còn dùng nội bộ để quyết định chuyển sang dự phòng.
 
 `/api/conferences` trả thêm `country` và `region` cho mỗi edition (mở rộng, không đổi trường cũ).
 
@@ -103,7 +103,7 @@ Phạm vi theo góp ý của thầy: công cụ tra cứu mở, không đăng nh
 | Tấn công từ nhiều IP (botnet, proxy xoay vòng) | Ngân sách toàn hệ thống `AI_DAILY_BUDGET` (300 lượt Gemini/ngày) + tối đa 4 yêu cầu AI đồng thời (`ai-budget.js`) | `match.test.js`: hết ngân sách, quá đồng thời, sang ngày mới |
 | Giả mạo IP bằng `X-Forwarded-For` | `trust proxy` dạng số (0 trên máy, 1 trên Render), không dùng `true`; kiểm tra bằng `/api/debug/ip` sau deploy | `app.test.js`: header giả không lách được khi `TRUST_PROXY=0` |
 | Nhiều sinh viên chung một IP (NAT ký túc xá, Wi-Fi trường) | Chấp nhận: 5/phút đủ cho một nhóm nhỏ; cache giúp câu trùng không tính lượt Gemini | Giới hạn đã biết, ghi trong báo cáo |
-| Giữ kết nối nhỏ giọt (slowloris), body lớn | `headersTimeout` 15 giây, `requestTimeout` 45 giây, body ≤ 10 KB, mô tả ≤ 1500 ký tự, Gemini timeout 15 giây | `app.test.js`: 413; `gemini.test.js`: hết giờ → 503 |
+| Giữ kết nối nhỏ giọt (slowloris), body lớn | `headersTimeout` 15 giây, `requestTimeout` 45 giây, body ≤ 10 KB, mô tả ≤ 1500 ký tự, Gemini timeout 8 giây (bước 1) và 10 giây (bước 5) | `app.test.js`: 413; `gemini.test.js`: hết giờ → 503 |
 | Prompt injection ("bỏ qua hướng dẫn…") | Câu người dùng nằm trong thẻ `<request>` và prompt yêu cầu coi là dữ liệu; Gemini **chỉ được trả JSON theo schema**; backend kiểm tra từng trường theo danh sách cho phép; ID ở bước 5 phải nằm trong 20 ứng viên; AI không có công cụ hay dữ liệu bí mật nào để lộ | `filters.test.js`, `match.test.js` (ID bịa bị loại, câu lạc đề). Chưa thử với Gemini thật |
 | AI bịa hội nghị, hạn nộp | Chỉ chọn trong danh sách đã lọc; hạn, hạng, địa điểm hiển thị lấy từ dữ liệu, không lấy từ chữ AI | `match.test.js` |
 | XSS qua chữ AI hoặc dữ liệu | Frontend chỉ dùng `textContent`; `exploreUrl` chỉ nhận `conferences.html?…`; `AI_API_BASE` chỉ nhận http/https | `ai-match-client.test.js`; `app.test.js` gửi `<img onerror>` trong lý do |
@@ -144,7 +144,7 @@ Nếu sau này chạy nhiều bản (nhiều instance sau load balancer) thì **
 | `npm test` (thư mục gốc) | 73/73 đạt |
 | Chrome headless qua DevTools Protocol, 360×780 và 1366×900, backend thật + Gemini giả | Nút hiện đúng góc; mở panel focus vào ô nhập; ví dụ → đang chờ → kết quả; bỏ chip "Châu Á" chạy lại với bộ lọc; lần 6 → nút "Thử lại sau 39 giây"; Escape đóng và trả focus; không tràn ngang; console chỉ có lỗi 429 cố ý gây ra |
 | Khóa thật: `GET /v1beta/models` | 200, có `gemini-3.5-flash-lite`, `gemini-3.8-flash` |
-| Khóa thật: `generateContent` | 403 "free tier is not available for this project" → server trả 503 đúng thiết kế |
+| Khóa thật: `generateContent` | 403 "free tier is not available for this project" → server chuyển sang tìm bằng từ khóa (`parseFailed`) |
 
 Chưa kiểm: chất lượng câu trả lời của Gemini thật, trình đọc màn hình thật, Safari/Firefox.
 

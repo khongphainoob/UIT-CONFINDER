@@ -26,14 +26,16 @@ export function testConfig(env = {}) {
  */
 export function fakeGemini(queue) {
   const calls = [];
+  const models = []; // model mỗi lần gọi, để test kiểm tra việc chuyển sang model dự phòng
   const generate = async (gemini, request) => {
     calls.push(request);
+    models.push(gemini.model);
     if (!queue.length) throw new Error('Gemini giả: hết kết quả trong hàng đợi');
     const next = queue.shift();
     if (next instanceof Error) throw next;
     return typeof next === 'function' ? next(request) : structuredClone(next);
   };
-  return { generate, calls };
+  return { generate, calls, models };
 }
 
 // Lấy danh sách ứng viên mà backend gửi cho Gemini ở bước 5.

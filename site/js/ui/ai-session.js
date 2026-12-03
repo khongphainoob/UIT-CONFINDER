@@ -296,7 +296,9 @@ export function bindAiSession({ apiBase, form, textarea, hint, submit, status, o
     const nodes = [renderUnderstood(data.parsedFilters)];
     const relaxed = describeRelaxed(data.relaxed);
     if (relaxed) nodes.push(element('p', 'ai-info', relaxed));
-    if (data.rerankFailed) nodes.push(element('p', 'ai-info', 'AI tạm thời không viết được lý do, đang xếp theo độ khớp từ khóa.'));
+    // parseFailed: AI không đọc được câu hỏi nên server tìm theo từ khóa; hai thông báo không hiện cùng lúc.
+    if (data.parseFailed) nodes.push(element('p', 'ai-info', 'AI đang bận, đây là kết quả tìm theo từ khóa trong câu hỏi của bạn.'));
+    else if (data.rerankFailed) nodes.push(element('p', 'ai-info', 'AI tạm thời không viết được lý do, đang xếp theo độ khớp từ khóa.'));
     if (data.results.length) {
       nodes.push(renderResults(data.results, Date.now()));
     } else {

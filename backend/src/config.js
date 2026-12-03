@@ -22,7 +22,9 @@ export const DEFAULT_LIMITS = Object.freeze({
   bodyBytes: '10kb',
   descriptionMin: 20,
   descriptionMax: 1500,
-  geminiTimeoutMs: 15_000,
+  // Chờ ngắn để AI chậm thì chuyển sang dự phòng nhanh: xấu nhất 8 + 10 giây thay vì 2 × 15 giây.
+  parseTimeoutMs: 8_000,
+  rerankTimeoutMs: 10_000,
   // Trần toàn hệ thống: mỗi yêu cầu gợi ý tốn tối đa 2 lượt gọi Gemini.
   aiDailyBudget: 300,
   aiMaxConcurrent: 4,
@@ -38,6 +40,8 @@ export function loadConfig(env = process.env) {
     gemini: {
       apiKey: env.GEMINI_API_KEY || '',
       model: env.GEMINI_MODEL || '',
+      // Tùy chọn: model thử lại đúng một lần khi model chính báo 429/5xx.
+      fallbackModel: env.GEMINI_FALLBACK_MODEL || '',
       thinkingLevel: THINKING_LEVELS.includes(thinkingLevel) ? thinkingLevel : '',
     },
     limits: {
