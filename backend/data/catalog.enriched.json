@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-02T15:58:06.074Z",
+    "fetchedAt": "2026-12-03T20:27:39.576Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-02T15:58:06.074Z"
+    "ingestedAt": "2026-12-03T20:27:39.576Z"
   },
   "editions": [
     {
@@ -29473,6 +29473,53 @@
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pg27",
+      "seriesKey": "CG/pg",
+      "acronym": "PG",
+      "name": "Pacific Graphics, The Pacific Conference on Computer Graphics and Applications",
+      "year": 2027,
+      "fields": [
+        "CG"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Hong Kong, China",
+      "format": "Offline",
+      "websiteUrl": "https://pacificgraphics2027.github.io/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": null,
+              "sourceText": "TBD",
+              "timezone": "AoE",
+              "precision": "unknown",
+              "quality": "tba",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -72671,6 +72718,65 @@
               "type": "paper",
               "instant": "2026-04-08T23:59:59-12:00",
               "sourceText": "2026-04-08 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc27",
+      "seriesKey": "DS/sc",
+      "acronym": "SC",
+      "name": "International Conference for High Performance Computing, Networking, Storage, and Analysis",
+      "year": 2027,
+      "fields": [
+        "DS"
+      ],
+      "ranks": {
+        "ccf": "A",
+        "core": "A",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Denver, Colorado, USA",
+      "format": "Offline",
+      "websiteUrl": "https://sc27.supercomputing.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-03-25T23:59:59-12:00",
+              "sourceText": "2027-03-25 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-04-01T23:59:59-12:00",
+              "sourceText": "2027-04-01 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
