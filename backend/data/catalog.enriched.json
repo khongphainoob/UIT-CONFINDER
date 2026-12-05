@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-03T20:27:39.576Z",
+    "fetchedAt": "2026-12-05T02:17:51.245Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-03T20:27:39.576Z"
+    "ingestedAt": "2026-12-05T02:17:51.245Z"
   },
   "editions": [
     {
@@ -5369,8 +5369,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2026-12-05T23:59:59-12:00",
-              "sourceText": "2026-12-05 23:59:59",
+              "instant": "2026-12-12T23:59:59-12:00",
+              "sourceText": "2026-12-12 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -43051,6 +43051,194 @@
               "type": "paper",
               "instant": "2026-04-10T23:59:59-12:00",
               "sourceText": "2026-04-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dsc23",
+      "seriesKey": "DB/dsc",
+      "acronym": "DSC",
+      "name": "International Conference on Data Science in Cyberspace",
+      "year": 2023,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Hefei, China",
+      "format": "Offline",
+      "websiteUrl": "https://dsc.pcl.ac.cn/2023",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2023-06-25T23:59:59-12:00",
+              "sourceText": "2023-06-25 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dsc24",
+      "seriesKey": "DB/dsc",
+      "acronym": "DSC",
+      "name": "International Conference on Data Science in Cyberspace",
+      "year": 2024,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Jinan, China",
+      "format": "Offline",
+      "websiteUrl": "https://dsc.pcl.ac.cn/2024/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2024-06-10T23:59:59-12:00",
+              "sourceText": "2024-06-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dsc25",
+      "seriesKey": "DB/dsc",
+      "acronym": "DSC",
+      "name": "International Conference on Data Science in Cyberspace",
+      "year": 2025,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Xiong’an, China",
+      "format": "Offline",
+      "websiteUrl": "https://dsc.pcl.ac.cn/2025/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2025-06-20T23:59:59-12:00",
+              "sourceText": "2025-06-20 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dsc26",
+      "seriesKey": "DB/dsc",
+      "acronym": "DSC",
+      "name": "International Conference on Data Science in Cyberspace",
+      "year": 2026,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Qingdao, China",
+      "format": "Offline",
+      "websiteUrl": "https://dsc.pcl.ac.cn/2026/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2026-09-05T23:59:59-12:00",
+              "sourceText": "2026-09-05 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -84685,6 +84873,335 @@
               "type": "paper",
               "instant": "2027-01-10T23:59:59-12:00",
               "sourceText": "2027-01-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase21",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2021,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Washington D.C., USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2021/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2021-07-16T23:59:59-12:00",
+              "sourceText": "2021-07-16 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase22",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2022,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Arlington, Virginia, USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2022/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2022-06-10T23:59:59-12:00",
+              "sourceText": "2022-06-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase23",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2023,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Orlando, FL, USA",
+      "format": "Offline",
+      "websiteUrl": "https://chase23.sigbed.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2022-12-23T23:59:59-12:00",
+              "sourceText": "2022-12-23 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase24",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2024,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Wilmington, Delaware, USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2024/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2024-01-07T23:59:59-12:00",
+              "sourceText": "2024-01-07 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase25",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2025,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Manhattan, New York City, USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2025/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2025-01-07T16:59:59-12:00",
+              "sourceText": "2025-01-07 16:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase26",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2026,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Pittsburgh, PA, USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2026/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2026-02-16T23:59:59-12:00",
+              "sourceText": "2026-02-16 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chase27",
+      "seriesKey": "MX/chase",
+      "acronym": "CHASE",
+      "name": "IEEE/ACM Conference on Connected Health: Applications, Systems and Engineering Technologies",
+      "year": 2027,
+      "fields": [
+        "MX"
+      ],
+      "ranks": {
+        "ccf": "N",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Chapel Hill, NC, USA",
+      "format": "Offline",
+      "websiteUrl": "https://conferences.computer.org/chase2027/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-01-31T23:59:59-12:00",
+              "sourceText": "2027-01-31 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -144341,6 +144858,46 @@
         "5g/6g networks"
       ],
       "enrichedAt": "2026-12-02T15:58:09.683Z",
+      "enrichModel": "gemini-3.5-flash-lite",
+      "enrichVersion": 1
+    },
+    "MX/chase": {
+      "cfpCrawledAt": "2026-12-05T02:17:54.213Z",
+      "cfpUrl": "https://conferences.computer.org/chase2027/call_for_paper.html",
+      "enrichTriedAt": "2026-12-05T02:17:57.514Z",
+      "summary": "CHASE 2027 addresses challenges in connected health worldwide, focusing on applications, systems, and engineering technologies for healthcare.",
+      "topics": [
+        "public health and home monitoring",
+        "healthcare data analytics",
+        "medical imaging and image processing",
+        "personalized medicine",
+        "biomedical sensing and monitoring systems",
+        "body area networks",
+        "wearable devices and wearable computing",
+        "telemedicine",
+        "robotics for connected health"
+      ],
+      "enrichedAt": "2026-12-05T02:18:04.456Z",
+      "enrichModel": "gemini-3.5-flash-lite",
+      "enrichVersion": 1
+    },
+    "DB/dsc": {
+      "cfpCrawledAt": "2026-12-05T02:17:57.238Z",
+      "cfpUrl": "https://dsc.pcl.ac.cn/2026/CallForPapers.html",
+      "enrichTriedAt": "2026-12-05T02:18:08.957Z",
+      "summary": "The International Conference on Data Science in Cyberspace (DSC 2026) serves as a forum for data science research and cyberspace applications, welcoming interdisciplinary contributions.",
+      "topics": [
+        "data science",
+        "big data and cloud computing",
+        "data mining and knowledge discovery",
+        "information retrieval and intelligent search",
+        "artificial intelligence",
+        "cyberspace security",
+        "network intelligence",
+        "privacy protection",
+        "embodied intelligence"
+      ],
+      "enrichedAt": "2026-12-05T02:18:15.130Z",
       "enrichModel": "gemini-3.5-flash-lite",
       "enrichVersion": 1
     }
