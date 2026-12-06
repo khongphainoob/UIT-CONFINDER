@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-05T02:17:51.245Z",
+    "fetchedAt": "2026-12-06T01:31:20.013Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-05T02:17:51.245Z"
+    "ingestedAt": "2026-12-06T01:31:20.013Z"
   },
   "editions": [
     {
@@ -104795,16 +104795,58 @@
       "rounds": [
         {
           "id": "r1",
-          "label": "Chính thức",
+          "label": "Cycle 1",
           "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-01-11T23:59:59-12:00",
+              "sourceText": "2027-01-11 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-01-15T23:59:59-12:00",
+              "sourceText": "2027-01-15 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Cycle 2",
+          "deadlines": [
+            {
+              "id": "r2-abstract",
+              "type": "abstract",
+              "instant": "2027-04-12T23:59:59-12:00",
+              "sourceText": "2027-04-12 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-04-19T23:59:59-12:00",
+              "sourceText": "2027-04-19 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
