@@ -14,5 +14,5 @@ export const GOOGLE_CLIENT_ID = '759516155051-g51ugl3sikl3616ki6oqo1iq7pqcumqk.a
 //   (biến ALLOWED_ORIGIN), nên domain khác gọi vào sẽ bị trình duyệt chặn.
 // Gói Free của Render ngủ sau 15 phút không có truy cập; lần gọi đầu mất khoảng 1 phút để thức dậy.
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
-const RENDER_API = 'https://uit-confinder-api.onrender.com';
+const RENDER_API = 'https://uit-confinder-api-us.onrender.com';
 export const AI_API_BASE = LOCAL_HOSTS.includes(globalThis.location?.hostname) ? 'http://localhost:3000' : RENDER_API;

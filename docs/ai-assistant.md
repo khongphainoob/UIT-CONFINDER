@@ -78,7 +78,7 @@ Gemini lỗi, hết giờ, hết quota, quá 4 yêu cầu AI đồng thời, h�
 | `site/match.html`, `site/js/pages/match.js`, `site/css/pages/match.css` | Trang Gợi ý AI: bố cục một cột, hàng kết quả đầy đủ, cuộn tới kết quả sau khi gửi |
 | `site/css/ai-assistant.css` | Style, chỉ dùng token; tái dùng `.button`, `.field`, `.chip`, `.filter-chip`, `.ribbon`, `.urgency`, `.skeleton` |
 | `site/js/common.js` | `initCommonUI` nạp widget bằng `import()` khi `AI_API_BASE` có giá trị |
-| `site/js/config.js` | `AI_API_BASE`: localhost → `http://localhost:3000`; nơi khác → backend Render `https://uit-confinder-api.onrender.com` |
+| `site/js/config.js` | `AI_API_BASE`: localhost → `http://localhost:3000`; nơi khác → backend Render `https://uit-confinder-api-us.onrender.com` |
 
 Trạng thái được thiết kế: đóng, mở, đang chờ (3 chấm nhảy + khung xương + chữ tiến độ), kết quả, câu lạc đề, đã nới bộ lọc, AI không viết được lý do, lỗi, **429 đếm ngược và khóa nút**.
 

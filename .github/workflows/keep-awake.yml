@@ -24,7 +24,7 @@ jobs:
       - name: Gọi /api/health mỗi 10 phút
         env:
           HOURS: ${{ inputs.hours }}
-          URL: https://uit-confinder-api.onrender.com/api/health
+          URL: https://uit-confinder-api-us.onrender.com/api/health
         run: |
           case "$HOURS" in ''|*[!0-9]*) HOURS=3 ;; esac
           [ "$HOURS" -lt 1 ] && HOURS=1

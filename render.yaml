@@ -1,7 +1,7 @@
 # Cấu hình deploy backend lên Render (TV4-01). Render đọc file này khi tạo "Blueprint" từ repo.
 services:
   - type: web
-    name: uit-confinder-api
+    name: uit-confinder-api-us
     runtime: node
     plan: free
     # Gemini API chặn IP của Render Singapore ("User location is not supported"), nên đặt ở Mỹ.
