@@ -1,6 +1,7 @@
 // Các hàm trong file này chỉ lo phần tìm, lọc, sắp xếp và chia trang.
 // Phần giao diện sẽ gọi các hàm này, còn common.js vẫn dành cho UI dùng chung.
 import { COUNTRIES, REGION_CODES, regionMatches } from '../place-utils.js';
+import { FIELD_LABELS, countryName } from '../catalog-labels.js';
 
 export const DEFAULT_STATE = Object.freeze({
   q: '', fields: Object.freeze([]), ccf: Object.freeze([]), core: Object.freeze([]),
@@ -138,6 +139,40 @@ export function normalizeSearchText(value) {
     .replace(/\s+/g, ' ');
 }
 
+// Catalog editions are immutable between loads; each entry is indexed once.
+const searchIndex = new WeakMap();
+const compact = value => normalizeSearchText(value).replace(/[^\p{L}\p{N}]+/gu, '');
+const countriesOf = edition => edition.countries ?? [edition.country].filter(Boolean);
+const regionsOf = edition => edition.regions ?? [edition.region].filter(Boolean);
+
+function indexEntry(edition) {
+  if (searchIndex.has(edition)) return searchIndex.get(edition);
+  const acronym = compact(edition.acronym);
+  const id = normalizeSearchText(edition.id);
+  const yearKey = acronym && edition.year ? acronym + edition.year : '';
+  const text = normalizeSearchText([
+    edition.id, edition.seriesKey, edition.acronym, edition.name, edition.place, edition.year,
+    ...(edition.fields ?? []),
+    ...countriesOf(edition).map(countryName),
+  ].filter(Boolean).join(' '));
+  const fieldNames = (edition.fields ?? []).map(f => normalizeSearchText(FIELD_LABELS[f]?.split(' — ')[1])).filter(Boolean);
+  const entry = { acronym, id, yearKey, text, fieldNames };
+  searchIndex.set(edition, entry);
+  return entry;
+}
+
+export function suggestAcronym(query, editions) {
+  const key = compact(query);
+  if (!/^[a-z]{3,10}$/.test(key)) return null;
+  const names = new Map(editions.filter(e => e.acronym).map(e => [compact(e.acronym), e.acronym]));
+  const matches = new Set();
+  for (let i = 0; i < key.length - 1; i++) {
+    const swapped = key.slice(0, i) + key[i + 1] + key[i] + key.slice(i + 2);
+    if (swapped !== key && names.has(swapped)) matches.add(names.get(swapped));
+  }
+  return matches.size === 1 ? [...matches][0] : null;
+}
+
 // Mã quốc gia ISO 2 chữ có trong bảng tra (place-utils.js); giá trị lạ thì bỏ.
 function normalizeCountry(value) {
   const code = String(value ?? '').trim().toUpperCase();
@@ -221,6 +256,7 @@ export function applyFilters(editions, inputState, {
   const state = normalizeState(inputState, { validFields });
   const query = normalizeSearchText(state.q);
   const queryTokens = query ? query.split(' ') : [];
+  const queryKey = compact(query);
   const selectedFields = new Set(state.fields.map(normalizeSearchText));
   const selectedCcf = new Set(state.ccf);
   const selectedCore = new Set(state.core);
@@ -235,15 +271,17 @@ export function applyFilters(editions, inputState, {
   const output = [];
   for (const edition of editions) {
     if (!edition || typeof edition !== 'object') continue;
+    let specificEdition = false;
     if (queryTokens.length) {
-      const haystack = normalizeSearchText(`${edition.acronym ?? ''} ${edition.name ?? ''} ${edition.place ?? ''}`);
-      // Mỗi từ người dùng nhập phải xuất hiện, nhưng không cần đứng sát nhau.
-      if (!queryTokens.every((token) => haystack.includes(token))) continue;
+      const entry = indexEntry(edition);
+      specificEdition = query === entry.id || Boolean(queryKey && queryKey === entry.yearKey);
+      const exactAcronym = queryKey && queryKey === entry.acronym;
+      if (!specificEdition && !exactAcronym && !entry.fieldNames.includes(query) && !queryTokens.every(token => entry.text.includes(token))) continue;
     }
     // Khu vực và quốc gia cộng dồn (OR): "châu Âu" + "Nhật Bản" ra cả hai. Chọn châu Á gồm cả Việt Nam.
     if (selectedRegions.length || state.country) {
-      const inRegion = selectedRegions.some((region) => regionMatches(edition.region, region));
-      const inCountry = Boolean(state.country) && edition.country === state.country;
+      const inRegion = regionsOf(edition).some(r => selectedRegions.some(selected => regionMatches(r, selected)));
+      const inCountry = Boolean(state.country) && countriesOf(edition).includes(state.country);
       if (!inRegion && !inCountry) continue;
     }
     // Nhiều lựa chọn trong cùng nhóm là OR; các khối if khác nhau tạo thành AND.
@@ -262,7 +300,8 @@ export function applyFilters(editions, inputState, {
 
     // Việc chọn deadline thuộc TV1; TV3 chỉ dùng kết quả để lọc danh sách.
     const submission = getNextSubmission(edition, { kind: state.kind, now });
-    if (!state.past && submission?.status === 'closed') {
+    if (state.kind !== 'any' && !submission?.deadline) continue;
+    if (!state.past && !specificEdition && submission?.status === 'closed') {
       const isLatest = latestYears && edition.year === latestYears.get(seriesOf(edition));
       if (!isLatest) continue;
     }
@@ -314,8 +353,8 @@ export function countByPlace(editions, inputState, options) {
   const regions = Object.fromEntries(REGION_CODES.map((code) => [code, 0]));
   const countries = {};
   for (const { edition } of base) {
-    for (const code of REGION_CODES) if (regionMatches(edition.region, code)) regions[code] += 1;
-    if (edition.country) countries[edition.country] = (countries[edition.country] ?? 0) + 1;
+    for (const code of REGION_CODES) if (regionsOf(edition).some(r => regionMatches(r, code))) regions[code] += 1;
+    for (const code of countriesOf(edition)) countries[code] = (countries[code] ?? 0) + 1;
   }
   return { regions, countries };
 }
@@ -330,7 +369,15 @@ export function sortEditions(items, inputState = DEFAULT_STATE) {
     ccf: (left, right) => compareRank(left, right, 'ccf', CCF_VALUES),
     core: (left, right) => compareRank(left, right, 'core', CORE_VALUES),
   }[state.sort] ?? compareDeadline;
-  return sorted.sort((left, right) => comparator(left, right) || compareId(left, right));
+  const key = compact(state.q);
+  const query = normalizeSearchText(state.q);
+  function relevance(item) {
+    if (!key || state.sort !== 'deadline') return 0;
+    const entry = indexEntry(unwrapEdition(item));
+    if (entry.id === query || entry.yearKey === key) return 2;
+    return Number(entry.acronym === key);
+  }
+  return sorted.sort((left, right) => relevance(right) - relevance(left) || comparator(left, right) || compareId(left, right));
 }
 
 export function findNextDeadlineTime(editions, kind, now, getNextSubmission) {

@@ -143,6 +143,10 @@ export function parseDeadlineItem(id, type, dateStr, timezone, options = {}) {
   };
 }
 
+function unknownVenue(place) {
+  return /^(?:TBA|TBD)$/i.test(String(place ?? '').trim());
+}
+
 export function normalizeCatalog(rawResponse) {
   if (!rawResponse) {
     throw new Error('Dữ liệu thô không tồn tại.');
@@ -183,6 +187,7 @@ export function normalizeCatalog(rawResponse) {
         : [];
       return {
         ...edition,
+        format: unknownVenue(edition.place) && edition.format === 'Offline' ? null : edition.format,
         rounds,
       };
     });
@@ -229,7 +234,7 @@ export function normalizeCatalog(rawResponse) {
 
       const placeStr = conf.place ? String(conf.place).trim() : null;
       let format = null;
-      if (placeStr) {
+      if (placeStr && !unknownVenue(placeStr)) {
         const lowerPlace = placeStr.toLowerCase();
         if (lowerPlace.includes('hybrid')) {
           format = 'Hybrid';

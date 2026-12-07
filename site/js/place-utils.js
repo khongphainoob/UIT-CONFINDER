@@ -70,6 +70,7 @@ export const COUNTRIES = Object.freeze({
   AR: { region: 'latin-america', names: ['argentina'] },
   CL: { region: 'latin-america', names: ['chile'] },
   CO: { region: 'latin-america', names: ['colombia'] },
+  UY: { region: 'latin-america', names: ['uruguay'] },
   CR: { region: 'latin-america', names: ['costa rica'] },
   PA: { region: 'latin-america', names: ['panama'] },
   DO: { region: 'latin-america', names: ['dominican republic'] },
@@ -176,7 +177,13 @@ export function normalizePlace(place, index) {
 let defaultIndex;
 // Gắn country/region vào từng edition, trả mảng mới (không sửa catalog gốc).
 export function attachPlaceInfo(editions, index = (defaultIndex ??= createPlaceIndex())) {
-  return editions.map((edition) => ({ ...edition, ...normalizePlace(edition.place, index) }));
+  return editions.map((edition) => {
+    const primary = normalizePlace(edition.place, index);
+    const venues = String(edition.place ?? '').split(';').map(place => normalizePlace(place, index));
+    const countries = [...new Set(venues.map(v => v.country).filter(Boolean))];
+    const regions = [...new Set(venues.map(v => v.region).filter(Boolean))];
+    return { ...edition, ...primary, countries, regions };
+  });
 }
 
 // regionMatches('vietnam', 'asia') === true: kỳ ở Việt Nam thuộc châu Á.

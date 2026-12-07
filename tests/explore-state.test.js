@@ -185,3 +185,38 @@ test('đếm theo khu vực áp dụng bộ lọc khác nhưng bỏ qua chính k
   assert.equal(counts.regions.america, 1);
   assert.equal(counts.countries.JP, 1);
 });
+
+test('ID, năm và tên viết liền tìm đúng kỳ kể cả khi đã đóng', () => {
+  for (const q of ['cvpr26', 'CVPR 2026', 'CVPR-2026']) {
+    assert.deepEqual(applyFilters(CVPR, { q }, { now: NOW, getNextSubmission }).map(x => x.edition.id), ['cvpr26']);
+  }
+  const rows = [{ ...E1, acronym: 'ECML-PKDD' }];
+  assert.equal(applyFilters(rows, { q: 'ECMLPKDD' }, { now: NOW, getNextSubmission }).length, 1);
+});
+
+test('lọc địa điểm đa quốc gia, Uruguay và tìm theo nhãn tiếng Việt', () => {
+  const rows = attachPlaceInfo([
+    { ...E1, place: 'Sydney, Australia; Atlanta, USA; Paris, France' },
+    { ...E2, place: 'Montevideo, Uruguay' },
+    { ...E3, place: 'Tokyo, Japan' },
+  ]);
+  const opts = { now: NOW, getNextSubmission };
+  for (const country of ['AU', 'US', 'FR', 'UY']) {
+    assert.equal(applyFilters(rows, { country }, opts).length, 1);
+  }
+  assert.equal(countByPlace(rows, {}, opts).countries.AU, 1);
+  assert.equal(applyFilters(rows, { q: 'Nhat Ban', past: true }, opts).length, 1);
+  assert.equal(applyFilters(rows, { q: 'tri tue nhan tao', past: true }, opts).length, 2);
+});
+
+test('loại hạn cần có mốc tương ứng kể cả khi thời gian chưa được công bố', () => {
+  assert.deepEqual(filterIds({ kind: 'abstract', past: true }), []);
+  assert.ok(filterIds({ kind: 'paper' }).includes('e4'));
+});
+
+test('ưu tiên acronym khớp chính xác trước tên chứa acronym', () => {
+  const rows = [{ ...E1, acronym: 'NAACL' }, { ...E2, acronym: 'ACL' }];
+  const state = { q: 'ACL' };
+  const hits = applyFilters(rows, state, { now: NOW, getNextSubmission });
+  assert.equal(sortEditions(hits, state)[0].edition.acronym, 'ACL');
+});

@@ -7,6 +7,8 @@ import { showState } from '../ui/state.js';
 import { REGION_LABELS, REGION_TREE } from '../place-utils.js';
 import {
   DEFAULT_STATE,
+  normalizeSearchText,
+  suggestAcronym,
   applyFilters,
   countByPlace,
   countHiddenPast,
@@ -266,7 +268,7 @@ function renderFilters() {
   const searchLabel = document.createElement('label');
   searchLabel.className = 'field';
   searchLabel.htmlFor = 'conference-query';
-  searchLabel.textContent = 'Tên hoặc tên viết tắt';
+  searchLabel.textContent = 'Tên, mã hội nghị, lĩnh vực hoặc địa điểm';
   const search = document.createElement('input');
   search.id = 'conference-query';
   search.dataset.focusKey = 'q';
@@ -274,7 +276,7 @@ function renderFilters() {
   search.type = 'search';
   search.maxLength = 100;
   search.value = state.q;
-  search.placeholder = 'Ví dụ: ICSE, AI…';
+  search.placeholder = 'Ví dụ: CVPR 2027, Nhật Bản…';
   searchLabel.append(search);
   const searchButton = document.createElement('button');
   searchButton.type = 'submit';
@@ -414,6 +416,23 @@ function renderActiveFilters() {
     label.textContent = 'Đang lọc:';
     activeFilters.append(label);
     for (const [text, action] of entries) addActiveChip(text, action);
+    if (state.q) {
+      const query = normalizeSearchText(state.q);
+      const field = validFields.find(f => [f, FIELD_LABELS[f]?.split(' — ')[1]].some(value => normalizeSearchText(value) === query));
+      const countries = new Set(catalog.editions.flatMap(e => e.countries ?? []));
+      const country = [...countries].find(code => normalizeSearchText(countryName(code)) === query);
+      if (field || country) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button button--ghost';
+        button.textContent = field ? 'Lọc theo lĩnh vực ' + field : 'Lọc theo quốc gia ' + countryName(country);
+        button.addEventListener('click', () => {
+          changeFilters(field ? { q: '', fields: [field] } : { q: '', country });
+          focusResultStatus();
+        });
+        activeFilters.append(button);
+      }
+    }
   }
 }
 
@@ -528,6 +547,18 @@ function renderResults() {
           },
         },
       });
+    const suggestion = !hiddenPast && suggestAcronym(state.q, catalog.editions);
+    if (suggestion) {
+      const button = document.createElement('button');
+      button.className = 'button button--ghost';
+      button.type = 'button';
+      button.textContent = 'Tìm ' + suggestion + '?';
+      button.addEventListener('click', () => {
+        changeFilters({ q: suggestion });
+        focusResultStatus();
+      });
+      host.append(button);
+    }
     paginationRoot.replaceChildren();
     return;
   }
@@ -558,6 +589,11 @@ function renderResults() {
 
 function renderPage({ refreshFilters = true } = {}) {
   if (refreshFilters) renderFilters();
+  else {
+    const counts = countByPlace(catalog.editions, state, filterOptions());
+    filterRoot.querySelector('[data-group="place"] .filter-group__body')
+      .replaceChildren(createRegionTree(counts), createCountrySelect(counts));
+  }
   renderResults();
 }
 
