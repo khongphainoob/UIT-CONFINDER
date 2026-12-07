@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-06T01:31:20.013Z",
+    "fetchedAt": "2026-12-07T01:46:00.603Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-06T01:31:20.013Z"
+    "ingestedAt": "2026-12-07T01:46:00.603Z"
   },
   "editions": [
     {
@@ -6933,13 +6933,25 @@
       "rounds": [
         {
           "id": "r1",
-          "label": "Chính thức",
+          "label": "Main track; phase 1 notification June 11; author response June 26-30.",
           "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-04-26T23:59:59-12:00",
+              "sourceText": "2027-04-26 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2027-04-14T23:59:59-12:00",
-              "sourceText": "2027-04-14 23:59:59",
+              "instant": "2027-04-30T23:59:59-12:00",
+              "sourceText": "2027-04-30 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -60861,16 +60873,34 @@
       "rounds": [
         {
           "id": "r1",
-          "label": "Chính thức",
+          "label": "Spring deadline; USENIX preliminary CFP",
           "deadlines": [
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-03-16T23:59:59-12:00",
+              "sourceText": "2027-03-16 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Fall deadline; USENIX preliminary CFP",
+          "deadlines": [
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-09-07T23:59:59-12:00",
+              "sourceText": "2027-09-07 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
