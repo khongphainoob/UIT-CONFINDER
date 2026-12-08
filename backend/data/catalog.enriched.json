@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-07T01:46:00.603Z",
+    "fetchedAt": "2026-12-08T06:40:18.439Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-07T01:46:00.603Z"
+    "ingestedAt": "2026-12-08T06:40:18.439Z"
   },
   "editions": [
     {
@@ -32445,7 +32445,7 @@
         "sourceUrl": null
       },
       "place": "TBD",
-      "format": "Offline",
+      "format": null,
       "websiteUrl": "https://hpi.de/doellner/cgs-news/papers-accepted-for-vinci-2021.html",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
@@ -50872,6 +50872,272 @@
               "type": "paper",
               "instant": "2026-10-17T23:59:59-12:00",
               "sourceText": "2026-10-17 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sstd21",
+      "seriesKey": "DB/sstd",
+      "acronym": "SSTD",
+      "name": "International Symposium on Spatial and Temporal Data",
+      "year": 2021,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Virtual",
+      "format": "Online",
+      "websiteUrl": "https://sstd2021.github.io/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Regular research papers; extended from April 2 / April 9, 2021",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2021-04-09T23:59:59-12:00",
+              "sourceText": "2021-04-09 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2021-04-23T23:59:59-12:00",
+              "sourceText": "2021-04-23 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sstd23",
+      "seriesKey": "DB/sstd",
+      "acronym": "SSTD",
+      "name": "International Symposium on Spatial and Temporal Data",
+      "year": 2023,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Calgary, Alberta, Canada",
+      "format": "Offline",
+      "websiteUrl": "https://sstd2023.github.io/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Regular research papers; extended from April 29 / May 6, 2023 (firm)",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2023-05-20T23:59:59-12:00",
+              "sourceText": "2023-05-20 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2023-05-20T23:59:59-12:00",
+              "sourceText": "2023-05-20 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sstd25",
+      "seriesKey": "DB/sstd",
+      "acronym": "SSTD",
+      "name": "International Symposium on Spatial and Temporal Data",
+      "year": 2025,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Osaka, Japan",
+      "format": "Offline",
+      "websiteUrl": "https://sstd2025.github.io/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Regular research papers; extended from April 27 / May 4, 2025",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2025-05-11T23:59:59-12:00",
+              "sourceText": "2025-05-11 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2025-05-18T23:59:59-12:00",
+              "sourceText": "2025-05-18 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sstd27",
+      "seriesKey": "DB/sstd",
+      "acronym": "SSTD",
+      "name": "International Symposium on Spatial and Temporal Data",
+      "year": 2027,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Raleigh, North Carolina, USA",
+      "format": "Offline",
+      "websiteUrl": "https://sstdconf27.github.io/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Round 1; Regular research papers; extended from November 29 / December 6, 2026; notification January 2027 (TBD)",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2026-12-13T23:59:59-12:00",
+              "sourceText": "2026-12-13 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2026-12-19T23:59:59-12:00",
+              "sourceText": "2026-12-19 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Round 2; Regular research papers; notification June 2027 (TBD)",
+          "deadlines": [
+            {
+              "id": "r2-abstract",
+              "type": "abstract",
+              "instant": "2027-04-04T23:59:59-12:00",
+              "sourceText": "2027-04-04 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-04-11T23:59:59-12:00",
+              "sourceText": "2027-04-11 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -69572,7 +69838,7 @@
         "sourceUrl": null
       },
       "place": "TBD",
-      "format": "Offline",
+      "format": null,
       "websiteUrl": "https://jointcloud.cloud",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
@@ -70126,7 +70392,7 @@
         "sourceUrl": null
       },
       "place": "TBD",
-      "format": "Offline",
+      "format": null,
       "websiteUrl": "https://www.msstconference.org/",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
@@ -95367,6 +95633,65 @@
       ]
     },
     {
+      "id": "iwqos27",
+      "seriesKey": "NW/iwqos",
+      "acronym": "IWQoS",
+      "name": "IEEE/ACM International Symposium on Quality of Service",
+      "year": 2027,
+      "fields": [
+        "NW"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Atlanta, Georgia, United States",
+      "format": "Offline",
+      "websiteUrl": "https://iwqos2027.ieee-iwqos.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-01-25T00:00:00-05:00",
+              "sourceText": "2027-01-25 00:00:00",
+              "timezone": "UTC-5",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-02-01T00:00:00-05:00",
+              "sourceText": "2027-02-01 00:00:00",
+              "timezone": "UTC-5",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "lcn21",
       "seriesKey": "NW/lcn",
       "acronym": "LCN",
@@ -96839,7 +97164,7 @@
         "sourceUrl": null
       },
       "place": "TBD",
-      "format": "Offline",
+      "format": null,
       "websiteUrl": "https://www.sigmobile.org/mobicom/2027/",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
@@ -144970,6 +145295,27 @@
         "embodied intelligence"
       ],
       "enrichedAt": "2026-12-05T02:18:15.130Z",
+      "enrichModel": "gemini-3.5-flash-lite",
+      "enrichVersion": 1
+    },
+    "DB/sstd": {
+      "cfpCrawledAt": "2026-12-08T06:40:20.870Z",
+      "cfpUrl": "https://sstdconf27.github.io/calls.html",
+      "enrichTriedAt": "2026-12-08T06:40:21.132Z",
+      "summary": "SSTD is an international symposium focusing on research in spatial, temporal, and spatio-temporal data, covering data management, mining, analytics, AI integration, and applications.",
+      "topics": [
+        "spatial and temporal data models",
+        "query processing and optimization",
+        "spatial data mining",
+        "mobility analytics",
+        "geographic information retrieval",
+        "geo-ai techniques",
+        "spatio-temporal forecasting",
+        "location-based services",
+        "smart cities",
+        "vector databases"
+      ],
+      "enrichedAt": "2026-12-08T06:40:45.734Z",
       "enrichModel": "gemini-3.5-flash-lite",
       "enrichVersion": 1
     }
