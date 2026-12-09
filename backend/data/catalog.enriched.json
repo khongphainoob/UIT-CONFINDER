@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-08T06:40:18.439Z",
+    "fetchedAt": "2026-12-09T04:34:53.002Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-08T06:40:18.439Z"
+    "ingestedAt": "2026-12-09T04:34:53.002Z"
   },
   "editions": [
     {
@@ -99245,7 +99245,7 @@
       },
       "place": "Ghent, Belgium",
       "format": "Offline",
-      "websiteUrl": "https://nossdav.org/",
+      "websiteUrl": "https://nossdav.org/2027/",
       "sourceUrl": "https://ccfddl.com/",
       "checkedAt": null,
       "verifiedAt": null,
