@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-12T10:26:42.070Z",
+    "fetchedAt": "2026-12-13T08:24:15.862Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-12T10:26:42.070Z"
+    "ingestedAt": "2026-12-13T08:24:15.862Z"
   },
   "editions": [
     {
@@ -29835,6 +29835,53 @@
       ]
     },
     {
+      "id": "prcv27",
+      "seriesKey": "CG/prcv",
+      "acronym": "PRCV",
+      "name": "Chinese Conference on Pattern Recognition and Computer Vision",
+      "year": 2027,
+      "fields": [
+        "CG"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "N",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Dunhuang, China",
+      "format": "Offline",
+      "websiteUrl": "https://www.prcv.cn/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-06-10T23:59:59+08:00",
+              "sourceText": "2027-06-10 23:59:59",
+              "timezone": "UTC+8",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "sca21",
       "seriesKey": "CG/sca",
       "acronym": "SCA",
@@ -33054,6 +33101,65 @@
               "type": "paper",
               "instant": "2026-03-31T23:59:59-12:00",
               "sourceText": "2026-03-31 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vis27",
+      "seriesKey": "CG/vis",
+      "acronym": "IEEE VIS",
+      "name": "IEEE Visualization Conference",
+      "year": 2027,
+      "fields": [
+        "CG"
+      ],
+      "ranks": {
+        "ccf": "A",
+        "core": "A",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Chicago, Illinois, USA",
+      "format": "Offline",
+      "websiteUrl": "https://ieeevis.org/year/2027/welcome/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-03-21T23:59:59-12:00",
+              "sourceText": "2027-03-21 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-03-31T23:59:59-12:00",
+              "sourceText": "2027-03-31 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
