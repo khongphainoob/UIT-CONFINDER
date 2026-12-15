@@ -220,3 +220,29 @@ test('ưu tiên acronym khớp chính xác trước tên chứa acronym', () => 
   const hits = applyFilters(rows, state, { now: NOW, getNextSubmission });
   assert.equal(sortEditions(hits, state)[0].edition.acronym, 'ACL');
 });
+
+test('chuẩn hóa dấu phân cách và năm hai chữ số theo từng kỳ', () => {
+  for (const q of ['CVPR-27', 'CVPR_27', 'CVPR/27', 'CVPR.27', 'CVPR’27', 'CVPR 27', 'CVPR - 27', 'CVPR–2027']) {
+    assert.deepEqual(filterIds({ q }), ['e1'], q);
+  }
+  assert.deepEqual(filterIds({ q: 'CVPR-28' }), []);
+});
+
+test('dấu phẩy nối các nhóm OR, không lặp kết quả và vẫn áp dụng bộ lọc', () => {
+  const q = 'CVPR, ICSE, cvpr27, ,';
+  assert.deepEqual(filterIds({ q }), ['e1', 'e2']);
+  assert.deepEqual(filterIds({ q, fields: ['SE'] }), ['e2']);
+  assert.deepEqual(filterIds({ q, window: '30' }), ['e1']);
+  assert.deepEqual(filterIds({ q: 'computer vision, software engineering' }), ['e1', 'e2']);
+  assert.deepEqual(filterIds({ q: ', ,' }), filterIds({}));
+});
+
+test('ID kèm từ khóa giữ đúng kỳ cũ và kiểm tra đủ các từ trong nhóm', () => {
+  const ids = (q, extra = {}) => applyFilters([...CVPR, E2], { q, ...extra }, { now: NOW, getNextSubmission }).map(x => x.edition.id);
+  for (const q of ['cvpr26 computer vision', 'vision CVPR-26', 'CVPR 2026 computer', 'cvpr, cvpr26 vision']) {
+    assert.deepEqual(ids(q), q.includes(',') ? ['cvpr26', 'cvpr27'] : ['cvpr26'], q);
+  }
+  assert.deepEqual(ids('cvpr26 software, ICSE'), ['e2']);
+  assert.deepEqual(ids('cvpr26 computer vision', { window: '180' }), []);
+  assert.deepEqual(ids('cvpr26 computer vision', { ccf: ['B'] }), []);
+});

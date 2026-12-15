@@ -148,17 +148,61 @@ const regionsOf = edition => edition.regions ?? [edition.region].filter(Boolean)
 function indexEntry(edition) {
   if (searchIndex.has(edition)) return searchIndex.get(edition);
   const acronym = compact(edition.acronym);
-  const id = normalizeSearchText(edition.id);
-  const yearKey = acronym && edition.year ? acronym + edition.year : '';
+  const keys = new Set([compact(edition.id)].filter(Boolean));
+  if (acronym && edition.year) {
+    keys.add(acronym + edition.year);
+    keys.add(acronym + String(edition.year).slice(-2));
+  }
   const text = normalizeSearchText([
     edition.id, edition.seriesKey, edition.acronym, edition.name, edition.place, edition.year,
     ...(edition.fields ?? []),
     ...countriesOf(edition).map(countryName),
   ].filter(Boolean).join(' '));
   const fieldNames = (edition.fields ?? []).map(f => normalizeSearchText(FIELD_LABELS[f]?.split(' — ')[1])).filter(Boolean);
-  const entry = { acronym, id, yearKey, text, fieldNames };
+  const entry = { acronym, keys, text, fieldNames };
   searchIndex.set(edition, entry);
   return entry;
+}
+
+// Dấu phẩy tách các lựa chọn. Trong mỗi lựa chọn, mọi từ đều phải khớp.
+function searchGroups(query) {
+  return normalizeSearchText(query).split(',').map(s => s.trim()).filter(Boolean).map(text => {
+    const words = text.split(' ').map(word => ({ word, key: compact(word) })).filter(t => t.key);
+    return { text, key: compact(text), words };
+  });
+}
+
+// -1: không khớp, 0: văn bản, 1: tên viết tắt, 2: đúng kỳ hội nghị.
+function searchScore(entry, groups) {
+  let best = -1;
+  for (const { text, key, words } of groups) {
+    if (!key) continue;
+    if (entry.keys.has(key)) return 2;
+    if (key === entry.acronym) {
+      best = 1;
+      continue;
+    }
+    if (entry.fieldNames.includes(text)) best = Math.max(best, 0);
+    let specific = false;
+    let matches = true;
+    for (let i = 0; i < words.length; i++) {
+      const token = words[i];
+      const next = words[i + 1]?.key;
+      if (token.key === entry.acronym && /^(?:\d{2}|\d{4})$/.test(next)) {
+        matches = entry.keys.has(token.key + next);
+        specific = true;
+        i++;
+      } else if (entry.keys.has(token.key)) {
+        specific = true;
+      } else {
+        matches = token.key === entry.acronym || entry.text.includes(token.word);
+      }
+      if (!matches) break;
+    }
+    if (matches && specific) return 2;
+    if (matches) best = Math.max(best, 0);
+  }
+  return best;
 }
 
 export function suggestAcronym(query, editions) {
@@ -254,9 +298,7 @@ export function applyFilters(editions, inputState, {
   }
 
   const state = normalizeState(inputState, { validFields });
-  const query = normalizeSearchText(state.q);
-  const queryTokens = query ? query.split(' ') : [];
-  const queryKey = compact(query);
+  const groups = searchGroups(state.q);
   const selectedFields = new Set(state.fields.map(normalizeSearchText));
   const selectedCcf = new Set(state.ccf);
   const selectedCore = new Set(state.core);
@@ -266,18 +308,14 @@ export function applyFilters(editions, inputState, {
   const windowEnd = windowDays == null ? null : now + windowDays * DAY_MS;
   // Khi đang tìm theo tên, vẫn hiện kỳ MỚI NHẤT của mỗi hội nghị dù đã đóng hạn:
   // tìm "cvpr" phải thấy CVPR 2027 (đã đóng) thay vì danh sách trống. Các kỳ cũ hơn vẫn ẩn.
-  const latestYears = queryTokens.length && !state.past ? latestYearBySeries(editions) : null;
+  const latestYears = groups.length && !state.past ? latestYearBySeries(editions) : null;
 
   const output = [];
   for (const edition of editions) {
     if (!edition || typeof edition !== 'object') continue;
-    let specificEdition = false;
-    if (queryTokens.length) {
-      const entry = indexEntry(edition);
-      specificEdition = query === entry.id || Boolean(queryKey && queryKey === entry.yearKey);
-      const exactAcronym = queryKey && queryKey === entry.acronym;
-      if (!specificEdition && !exactAcronym && !entry.fieldNames.includes(query) && !queryTokens.every(token => entry.text.includes(token))) continue;
-    }
+    const score = groups.length ? searchScore(indexEntry(edition), groups) : 0;
+    if (score < 0) continue;
+    const specificEdition = score === 2;
     // Khu vực và quốc gia cộng dồn (OR): "châu Âu" + "Nhật Bản" ra cả hai. Chọn châu Á gồm cả Việt Nam.
     if (selectedRegions.length || state.country) {
       const inRegion = regionsOf(edition).some(r => selectedRegions.some(selected => regionMatches(r, selected)));
@@ -369,13 +407,12 @@ export function sortEditions(items, inputState = DEFAULT_STATE) {
     ccf: (left, right) => compareRank(left, right, 'ccf', CCF_VALUES),
     core: (left, right) => compareRank(left, right, 'core', CORE_VALUES),
   }[state.sort] ?? compareDeadline;
-  const key = compact(state.q);
-  const query = normalizeSearchText(state.q);
+  const groups = searchGroups(state.q);
+  const scores = new Map();
   function relevance(item) {
-    if (!key || state.sort !== 'deadline') return 0;
-    const entry = indexEntry(unwrapEdition(item));
-    if (entry.id === query || entry.yearKey === key) return 2;
-    return Number(entry.acronym === key);
+    if (!groups.length || state.sort !== 'deadline') return 0;
+    if (!scores.has(item)) scores.set(item, searchScore(indexEntry(unwrapEdition(item)), groups));
+    return scores.get(item);
   }
   return sorted.sort((left, right) => relevance(right) - relevance(left) || comparator(left, right) || compareId(left, right));
 }
