@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-14T08:55:14.554Z",
+    "fetchedAt": "2026-12-15T14:55:37.858Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-14T08:55:14.554Z"
+    "ingestedAt": "2026-12-15T14:55:37.858Z"
   },
   "editions": [
     {
@@ -19868,11 +19868,11 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-02-26T23:59:59-12:00",
+              "sourceText": "2027-02-26 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -110093,6 +110093,71 @@
               "type": "paper",
               "instant": "2026-04-21T23:59:59-12:00",
               "sourceText": "2026-04-21 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esorics27",
+      "seriesKey": "SC/esorics",
+      "acronym": "ESORICS",
+      "name": "European Symposium on Research in Computer Security",
+      "year": 2027,
+      "fields": [
+        "SC"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "A",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Vienna, Austria",
+      "format": "Offline",
+      "websiteUrl": "https://www.esorics2027.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Winter",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-01-08T23:59:59-12:00",
+              "sourceText": "2027-01-08 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Spring",
+          "deadlines": [
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-04-20T23:59:59-12:00",
+              "sourceText": "2027-04-20 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
