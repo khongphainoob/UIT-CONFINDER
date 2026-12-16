@@ -298,10 +298,12 @@ function renderHero(edition) {
 
 function renderHighlightBox(edition, selectedDeadline, nextInfo, isUserSelected, now) {
   const isClosed = nextInfo.status === 'closed';
+  const targetTime = selectedDeadline?.instant ? Date.parse(selectedDeadline.instant) : null;
+  const isExpired = targetTime !== null && !Number.isNaN(targetTime) && targetTime <= now;
 
   const box = document.createElement('section');
   box.id = 'highlight-box';
-  box.className = `detail-highlight ${isClosed ? 'detail-highlight--closed' : ''}`;
+  box.className = `detail-highlight ${(isClosed || isExpired) ? 'detail-highlight--closed' : ''}`;
   box.setAttribute('aria-labelledby', 'highlight-title');
 
   const head = document.createElement('div');
@@ -311,22 +313,19 @@ function renderHighlightBox(edition, selectedDeadline, nextInfo, isUserSelected,
   label.id = 'highlight-title';
   label.className = 'detail-highlight__label';
 
-  if (isClosed) {
-    if (isUserSelected && selectedDeadline) {
-      const typeName = DEADLINE_TYPE_LABELS[selectedDeadline.type] || selectedDeadline.type || 'Hạn nộp';
-      const roundPrefix = selectedDeadline.roundLabel ? `[${selectedDeadline.roundLabel}] ` : '';
-      label.textContent = `Mốc đã kết thúc · ${roundPrefix}${typeName}`;
-    } else {
-      label.textContent = 'Tất cả các mốc nộp bài đã kết thúc';
-    }
+  const typeName = selectedDeadline
+    ? (DEADLINE_TYPE_LABELS[selectedDeadline.type] || selectedDeadline.type || 'Hạn nộp')
+    : '';
+  const roundPrefix = selectedDeadline?.roundLabel ? `[${selectedDeadline.roundLabel}] ` : '';
+
+  if (isClosed && (!isUserSelected || !selectedDeadline)) {
+    label.textContent = 'Tất cả các mốc nộp bài đã kết thúc';
   } else if (selectedDeadline) {
-    const typeName = DEADLINE_TYPE_LABELS[selectedDeadline.type] || selectedDeadline.type || 'Hạn nộp';
-    if (!isUserSelected) {
-      label.textContent = `Mốc tiếp theo · ${typeName}`;
-    } else {
-      const roundPrefix = selectedDeadline.roundLabel ? `[${selectedDeadline.roundLabel}] ` : '';
-      label.textContent = `Mốc đang theo dõi · ${roundPrefix}${typeName}`;
+    let statusPrefix = isUserSelected ? 'Mốc đang theo dõi' : 'Mốc tiếp theo';
+    if (isClosed || isExpired) {
+      statusPrefix = 'Mốc đã kết thúc';
     }
+    label.textContent = `${statusPrefix} · ${roundPrefix}${typeName}`;
   } else {
     label.textContent = 'Mốc nộp bài cần đối chiếu';
   }
@@ -348,7 +347,6 @@ function renderHighlightBox(edition, selectedDeadline, nextInfo, isUserSelected,
   countdownWrap.className = 'detail-highlight__countdown-wrap';
 
   if (selectedDeadline?.instant) {
-    const targetTime = Date.parse(selectedDeadline.instant);
     const urgency = getUrgencyInfo(targetTime, now);
 
     const urgencyBadge = document.createElement('span');
@@ -408,9 +406,6 @@ function renderHighlightBox(edition, selectedDeadline, nextInfo, isUserSelected,
   // Hàng nút tích hợp xuất lịch Calendar theo API TV4 (Google Calendar & ICS)
   const calActions = document.createElement('div');
   calActions.className = 'detail-highlight__calendar-actions';
-
-  const targetTime = selectedDeadline?.instant ? Date.parse(selectedDeadline.instant) : null;
-  const isExpired = targetTime !== null && !Number.isNaN(targetTime) && targetTime <= now;
 
   const canExport = Boolean(
     !isExpired &&
