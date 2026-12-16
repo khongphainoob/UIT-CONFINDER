@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-15T14:55:37.858Z",
+    "fetchedAt": "2026-12-16T09:08:02.124Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-15T14:55:37.858Z"
+    "ingestedAt": "2026-12-16T09:08:02.124Z"
   },
   "editions": [
     {
@@ -126036,8 +126036,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2026-10-02T23:59:59-12:00",
-              "sourceText": "2026-10-02 23:59:59",
+              "instant": "2026-10-03T23:59:59-12:00",
+              "sourceText": "2026-10-03 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
