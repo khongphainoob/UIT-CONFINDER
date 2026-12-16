@@ -241,8 +241,21 @@
 
 @media (min-width: 48rem) {
   .deadline-row {
-    grid-template-columns: minmax(11rem, 1.2fr) minmax(13rem, 1.5fr) auto;
+    grid-template-columns: 15.5rem minmax(13rem, 1fr) auto;
+    column-gap: var(--space-4);
     align-items: center;
+  }
+}
+
+@media (min-width: 64rem) {
+  .deadline-row {
+    grid-template-columns: 17.5rem minmax(16rem, 1fr) auto;
+  }
+}
+
+@media (min-width: 72rem) {
+  .deadline-row {
+    grid-template-columns: 20rem minmax(18rem, 1fr) auto;
   }
 }
 
