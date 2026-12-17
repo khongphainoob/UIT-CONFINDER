@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-17T01:18:13.573Z",
+    "fetchedAt": "2026-12-17T23:22:45.755Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-17T01:18:13.573Z"
+    "ingestedAt": "2026-12-17T23:22:45.755Z"
   },
   "editions": [
     {
@@ -51067,6 +51067,155 @@
               "type": "paper",
               "instant": "2026-10-17T23:59:59-12:00",
               "sourceText": "2026-10-17 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigmod28",
+      "seriesKey": "DB/sigmod",
+      "acronym": "SIGMOD",
+      "name": "ACM Conference on Management of Data",
+      "year": 2028,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "A",
+        "core": "A*",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Seoul, South Korea",
+      "format": "Offline",
+      "websiteUrl": "https://2028.sigmod.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "round 1",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-01-10T23:59:59-12:00",
+              "sourceText": "2027-01-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-01-17T23:59:59-12:00",
+              "sourceText": "2027-01-17 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "round 2",
+          "deadlines": [
+            {
+              "id": "r2-abstract",
+              "type": "abstract",
+              "instant": "2027-04-10T23:59:59-12:00",
+              "sourceText": "2027-04-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-04-17T23:59:59-12:00",
+              "sourceText": "2027-04-17 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "label": "round 3",
+          "deadlines": [
+            {
+              "id": "r3-abstract",
+              "type": "abstract",
+              "instant": "2027-07-10T23:59:59-12:00",
+              "sourceText": "2027-07-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r3-paper",
+              "type": "paper",
+              "instant": "2027-07-17T23:59:59-12:00",
+              "sourceText": "2027-07-17 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "label": "round 4",
+          "deadlines": [
+            {
+              "id": "r4-abstract",
+              "type": "abstract",
+              "instant": "2027-10-10T23:59:59-12:00",
+              "sourceText": "2027-10-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r4-paper",
+              "type": "paper",
+              "instant": "2027-10-17T23:59:59-12:00",
+              "sourceText": "2027-10-17 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
