@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-17T23:22:45.755Z",
+    "fetchedAt": "2026-12-18T23:23:35.884Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-17T23:22:45.755Z"
+    "ingestedAt": "2026-12-18T23:23:35.884Z"
   },
   "editions": [
     {
@@ -48477,6 +48477,95 @@
               "type": "paper",
               "instant": "2026-12-10T23:59:59-12:00",
               "sourceText": "2026-12-10 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pods28",
+      "seriesKey": "DB/pods",
+      "acronym": "PODS",
+      "name": "ACM Symposium on Principles of Database Systems",
+      "year": 2028,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "A*",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Seoul, South Korea",
+      "format": "Offline",
+      "websiteUrl": "https://2028.sigmod.org/calls/pods-research/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "First Submission Cycle",
+          "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-05-26T23:59:59-12:00",
+              "sourceText": "2027-05-26 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": "2027-06-02T23:59:59-12:00",
+              "sourceText": "2027-06-02 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Second Submission Cycle",
+          "deadlines": [
+            {
+              "id": "r2-abstract",
+              "type": "abstract",
+              "instant": "2027-12-01T23:59:59-12:00",
+              "sourceText": "2027-12-01 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-12-08T23:59:59-12:00",
+              "sourceText": "2027-12-08 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
