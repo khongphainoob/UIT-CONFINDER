@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-20T23:07:28.252Z",
+    "fetchedAt": "2026-12-22T01:58:33.325Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-20T23:07:28.252Z"
+    "ingestedAt": "2026-12-22T01:58:33.325Z"
   },
   "editions": [
     {
@@ -119184,16 +119184,28 @@
       "rounds": [
         {
           "id": "r1",
-          "label": "Chính thức",
+          "label": "Mandatory paper registration requires title and abstract, not a PDF.",
           "deadlines": [
+            {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-02-18T23:59:59-12:00",
+              "sourceText": "2027-02-18 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-02-25T23:59:59-12:00",
+              "sourceText": "2027-02-25 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
