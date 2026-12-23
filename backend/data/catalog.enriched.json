@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-23T00:11:47.421Z",
+    "fetchedAt": "2026-12-23T23:58:20.942Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-23T00:11:47.421Z"
+    "ingestedAt": "2026-12-23T23:58:20.942Z"
   },
   "editions": [
     {
@@ -11601,13 +11601,25 @@
           "label": "Chính thức",
           "deadlines": [
             {
+              "id": "r1-abstract",
+              "type": "abstract",
+              "instant": "2027-03-04T23:59:59-12:00",
+              "sourceText": "2027-03-04 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-03-11T23:59:59-12:00",
+              "sourceText": "2027-03-11 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -25895,8 +25907,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2026-12-30T23:59:59-12:00",
-              "sourceText": "2026-12-30 23:59:59",
+              "instant": "2027-01-10T23:59:59-12:00",
+              "sourceText": "2027-01-10 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
