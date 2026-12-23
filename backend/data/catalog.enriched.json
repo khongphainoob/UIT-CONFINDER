@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-22T01:58:33.325Z",
+    "fetchedAt": "2026-12-23T00:11:47.421Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-22T01:58:33.325Z"
+    "ingestedAt": "2026-12-23T00:11:47.421Z"
   },
   "editions": [
     {
@@ -15829,8 +15829,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2026-12-15T23:59:59-12:00",
-              "sourceText": "2026-12-15 23:59:59",
+              "instant": "2027-01-15T23:59:59-12:00",
+              "sourceText": "2027-01-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -86971,8 +86971,8 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": "2026-12-15T23:59:59-12:00",
-              "sourceText": "2026-12-15 23:59:59",
+              "instant": "2027-01-15T23:59:59-12:00",
+              "sourceText": "2027-01-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -86989,8 +86989,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2027-01-15T23:59:59-12:00",
-              "sourceText": "2027-01-15 23:59:59",
+              "instant": "2027-02-01T23:59:59-12:00",
+              "sourceText": "2027-02-01 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
@@ -89743,8 +89743,8 @@
             {
               "id": "r2-paper",
               "type": "paper",
-              "instant": "2026-12-15T23:59:59-12:00",
-              "sourceText": "2026-12-15 23:59:59",
+              "instant": "2027-01-15T23:59:59-12:00",
+              "sourceText": "2027-01-15 23:59:59",
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
