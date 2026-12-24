@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-23T23:58:20.942Z",
+    "fetchedAt": "2026-12-24T23:56:12.477Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-23T23:58:20.942Z"
+    "ingestedAt": "2026-12-24T23:56:12.477Z"
   },
   "editions": [
     {
@@ -42808,11 +42808,11 @@
             {
               "id": "r1-paper",
               "type": "paper",
-              "instant": null,
-              "sourceText": "TBD",
+              "instant": "2027-05-18T23:59:59-12:00",
+              "sourceText": "2027-05-18 23:59:59",
               "timezone": "AoE",
-              "precision": "unknown",
-              "quality": "tba",
+              "precision": "instant",
+              "quality": "unverified",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -44436,6 +44436,53 @@
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "er27",
+      "seriesKey": "DB/er",
+      "acronym": "ER",
+      "name": "International Conference on Conceptual Modeling",
+      "year": 2027,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": null,
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Guimarães, Portugal",
+      "format": "Offline",
+      "websiteUrl": "https://er2027.dsi.uminho.pt/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": null,
+              "sourceText": "TBD",
+              "timezone": "AoE",
+              "precision": "unknown",
+              "quality": "tba",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
