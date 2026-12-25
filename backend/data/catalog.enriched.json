@@ -1,10 +1,10 @@
 {
   "meta": {
     "mode": "live",
-    "fetchedAt": "2026-12-24T23:56:12.477Z",
+    "fetchedAt": "2026-12-25T23:43:43.667Z",
     "checkedAt": null,
     "sourceUrl": "https://ccfddl.com/conference/allconf.json",
-    "ingestedAt": "2026-12-24T23:56:12.477Z"
+    "ingestedAt": "2026-12-25T23:43:43.667Z"
   },
   "editions": [
     {
@@ -551,7 +551,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -610,7 +610,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -669,7 +669,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -728,7 +728,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -805,7 +805,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -882,7 +882,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -959,7 +959,7 @@
       ],
       "ranks": {
         "ccf": "B",
-        "core": "A*",
+        "core": "A",
         "year": null,
         "sourceUrl": null
       },
@@ -13690,6 +13690,53 @@
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icpr28",
+      "seriesKey": "AI/icpr",
+      "acronym": "ICPR",
+      "name": "International Conference on Pattern Recognition",
+      "year": 2028,
+      "fields": [
+        "AI"
+      ],
+      "ranks": {
+        "ccf": "C",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Sydney, Australia",
+      "format": "Offline",
+      "websiteUrl": "https://icpr2028.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Preliminary CFP lists paper submission deadline as January 2028 (exact date TBD)",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": null,
+              "sourceText": "TBD",
+              "timezone": "AoE",
+              "precision": "unknown",
+              "quality": "tba",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -35268,7 +35315,7 @@
       "rounds": [
         {
           "id": "r1",
-          "label": "Part of CONQEST 2027",
+          "label": "Part of CONFEST 2027",
           "deadlines": [
             {
               "id": "r1-paper",
@@ -42425,6 +42472,53 @@
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cikm27",
+      "seriesKey": "DB/cikm",
+      "acronym": "CIKM",
+      "name": "ACM International Conference on Information and Knowledge Management",
+      "year": 2027,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "A",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "International Convention Centre Sydney, Sydney, Australia",
+      "format": "Offline",
+      "websiteUrl": "https://cikm2027.org/",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": null,
+              "sourceText": "TBD",
+              "timezone": "AoE",
+              "precision": "unknown",
+              "quality": "tba",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
@@ -50462,6 +50556,36 @@
               "verifiedAt": null
             }
           ]
+        },
+        {
+          "id": "r2",
+          "label": "2nd round of 2 total rounds",
+          "deadlines": [
+            {
+              "id": "r2-abstract",
+              "type": "abstract",
+              "instant": "2027-01-18T23:59:59-12:00",
+              "sourceText": "2027-01-18 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            },
+            {
+              "id": "r2-paper",
+              "type": "paper",
+              "instant": "2027-01-25T23:59:59-12:00",
+              "sourceText": "2027-01-25 23:59:59",
+              "timezone": "AoE",
+              "precision": "instant",
+              "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
         }
       ]
     },
@@ -54188,6 +54312,53 @@
               "timezone": "AoE",
               "precision": "instant",
               "quality": "unverified",
+              "sourceUrl": null,
+              "checkedAt": null,
+              "verifiedAt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wise27",
+      "seriesKey": "DB/wise",
+      "acronym": "WISE",
+      "name": "International Conference on Web Information Systems Engineering",
+      "year": 2027,
+      "fields": [
+        "DB"
+      ],
+      "ranks": {
+        "ccf": "B",
+        "core": "B",
+        "year": null,
+        "sourceUrl": null
+      },
+      "place": "Hangzhou, China",
+      "format": "Offline",
+      "websiteUrl": "https://www.wise-conferences.org/2027/index.html",
+      "sourceUrl": "https://ccfddl.com/",
+      "checkedAt": null,
+      "verifiedAt": null,
+      "links": {
+        "cfp": null,
+        "template": null,
+        "authorGuide": null
+      },
+      "rounds": [
+        {
+          "id": "r1",
+          "label": "Chính thức",
+          "deadlines": [
+            {
+              "id": "r1-paper",
+              "type": "paper",
+              "instant": null,
+              "sourceText": "TBD",
+              "timezone": "AoE",
+              "precision": "unknown",
+              "quality": "tba",
               "sourceUrl": null,
               "checkedAt": null,
               "verifiedAt": null
